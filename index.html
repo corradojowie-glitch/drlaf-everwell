@@ -4,12 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Everwell | Partner &amp; Outreach Portal</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Lora -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet Interactive Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
@@ -136,6 +140,14 @@
               <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
               <span id="cloud-status-text">Connecting Cloud Sync...</span>
             </span>
+            <button onclick="openTeamAccessModal()" id="online-users-header-btn" title="View Online Team Members"
+              class="admin-only-control inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 border border-white/15 transition cursor-pointer">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+              </span>
+              <span id="online-users-header-text">Online (1)</span>
+            </button>
           </div>
           <p class="text-xs text-emerald-100/80">
             <a href="https://www.drlaf.com" target="_blank" rel="noreferrer" class="underline hover:text-amber-200">www.drlaf.com</a>
@@ -144,20 +156,20 @@
         </div>
       </div>
 
-      <!-- Right Controls: Acting As Selector, Add Member, Team Access, Lock/Sign Out -->
+      <!-- Right Controls: Acting As Selector, Add Member, Team Access, Add Partner Lead, Lock/Sign Out -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1.5 bg-everwell-sageHover border border-white/15 rounded-xl px-2.5 py-1.5 text-xs">
           <span class="text-emerald-200/80 hidden sm:inline">Acting as:</span>
           <select id="header-actor-select" onchange="setActiveActor(this.value)"
             class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"></select>
-          <button onclick="openTeamAccessModal()" title="Add Team Member"
-            class="ml-1 px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 transition">
+          <button onclick="openTeamAccessModal()" id="header-add-member-btn" title="Add Team Member"
+            class="admin-only-control ml-1 px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 transition">
             + Member
           </button>
         </div>
 
-        <button onclick="openTeamAccessModal()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-everwell-teal hover:bg-teal-700 text-white text-xs font-semibold transition">
+        <button onclick="openTeamAccessModal()" id="header-team-access-btn"
+          class="admin-only-control inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-everwell-teal hover:bg-teal-700 text-white text-xs font-semibold transition">
           <i data-lucide="users" class="w-3.5 h-3.5 text-amber-200"></i>
           <span>Team Access</span>
         </button>
@@ -278,6 +290,21 @@
 
     <!-- TAB 2: MULTI-REGION PARTNER CRM -->
     <section id="tab-crm" class="hidden space-y-5">
+      <!-- Live CRM Team Presence Bar (Admin Only) -->
+      <div id="crm-online-presence-bar" class="admin-only-control bg-white border border-everwell-border rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span class="text-xs font-bold text-everwell-sage uppercase tracking-wider">Online in CRM:</span>
+          <div id="crm-online-members-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <button onclick="openTeamAccessModal()" class="text-[11px] font-semibold text-everwell-teal hover:underline">
+          Manage Team Access →
+        </button>
+      </div>
+
       <div class="bg-white border border-everwell-border rounded-2xl p-5 space-y-4 shadow-2xs">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-1.5">
@@ -642,15 +669,50 @@
         </div>
         <button onclick="closeTeamAccessModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <p class="text-xs text-slate-600">Add team members so they appear in contributor dropdowns and (if an email is provided) can sign in to the portal.</p>
-      <div id="authorized-users-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
-      <form id="add-authorized-user-form" class="space-y-2.5 pt-3 border-t border-everwell-border">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input type="text" id="new-auth-name" required placeholder="Full Name (e.g., Dr. Lynn A. Fraley)" class="px-3 py-2 rounded-xl border border-everwell-border text-xs" />
-          <input type="email" id="new-auth-email" placeholder="Login Email (optional for contributor-only)" class="px-3 py-2 rounded-xl border border-everwell-border text-xs" />
+
+      <!-- Live Team Presence Section -->
+      <div class="p-3.5 rounded-xl bg-everwell-cream border border-everwell-border space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-everwell-sage flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live Team Presence
+          </span>
+          <span id="presence-summary-count" class="text-[11px] font-semibold text-emerald-700">1 online now</span>
         </div>
-        <button type="submit" class="w-full py-2 rounded-xl bg-everwell-sage text-white text-xs font-semibold">Add Team Member</button>
+        <div id="live-presence-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <p class="text-xs text-slate-600">Add team members and assign their role. <strong>Admins</strong> can manage team access, authorize/remove emails, and view who is online. <strong>Team Members</strong> can collaborate across the CRM, Templates, and Map.</p>
+      <div id="authorized-users-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+      <form id="add-authorized-user-form" class="space-y-2.5 pt-3 border-t border-everwell-border">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="new-auth-name" required placeholder="Full Name" class="px-3 py-2 rounded-xl border border-everwell-border text-xs" />
+          <input type="email" id="new-auth-email" placeholder="Login Email (optional)" class="px-3 py-2 rounded-xl border border-everwell-border text-xs" />
+          <select id="new-auth-role" class="px-3 py-2 rounded-xl border border-everwell-border text-xs bg-white font-semibold text-everwell-charcoal">
+            <option value="Team Member">Team Member</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl bg-everwell-sage text-white text-xs font-semibold">Add &amp; Authorize User</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Remove Target City Confirmation Modal -->
+  <div id="remove-city-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-everwell-border rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-2.5 text-rose-700">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+        <h3 class="serif-heading text-lg font-bold text-everwell-charcoal">Remove Target City</h3>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Are you sure you want to remove <strong id="remove-city-label" class="text-everwell-charcoal"></strong> from the Target Cities Map and campaign directory? This action will be logged under <strong id="remove-city-actor-label"></strong>.
+      </p>
+      <input type="hidden" id="remove-city-id-input" />
+      <div class="flex justify-end gap-2 pt-2 border-t border-everwell-border">
+        <button type="button" onclick="closeRemoveCityModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">Cancel</button>
+        <button type="button" onclick="confirmRemoveTargetCity()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Remove City</button>
+      </div>
     </div>
   </div>
 
@@ -706,23 +768,23 @@
     const DEFAULT_SCRIPT_TEMPLATES = {
       us_oncology: {
         subject: "Post-treatment cognitive recovery resource for {{org}} patients",
-        body: "Hi {{name}},\n\nMany oncology teams share that patients finish active treatment medically cleared—only to hit a wall with persistent \"chemo brain,\" memory fog, and overwhelm when returning to work.\n\nI'm reaching out on behalf of Dr. Lynn A. Fraley, PhD (www.drlaf.com), a neuropsychologist with 40+ years of experience providing structured, non-clinical cognitive recovery coaching for survivors and family caregivers in {{city}}.\n\nMay I send over a concise 1-page overview for your survivorship team?\n\nWarm regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
+        body: "Hi {{name}},\n\nMany oncology teams share that patients finish active treatment medically cleared—only to hit a wall with persistent \"chemo brain,\" memory fog, and overwhelm when returning to work.\n\nI'm reaching out on behalf of Dr. Lynn A. Fraley, PhD (www.drlaf.com), who is neuropsychology- and health psychology-trained with 40+ years of experience providing structured, non-clinical cognitive recovery coaching for survivors and family caregivers in {{city}}.\n\nMay I send over a concise 1-page overview for your survivorship team?\n\nWarm regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
       },
       canada_health: {
         subject: "Post-treatment cognitive recovery & caregiver resilience resource for {{org}}",
-        body: "Hi {{name}},\n\nAcross {{city}}, patients transitioning out of active cancer or neurological care—and working adults caring for aging parents—often face long waitlists for practical cognitive and executive-function support.\n\nI'm writing on behalf of Dr. Lynn A. Fraley, PhD (www.drlaf.com), who brings 40+ years of neuropsychology and health education leadership to structured, non-clinical recovery coaching and workplace workshops.\n\nWould you be open to reviewing a brief 1-page overview for your team at {{org}}?\n\nWarm regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
+        body: "Hi {{name}},\n\nAcross {{city}}, patients transitioning out of active cancer or neurological care—and working adults caring for aging parents—often face long waitlists for practical cognitive and executive-function support.\n\nI'm writing on behalf of Dr. Lynn A. Fraley, PhD (www.drlaf.com), who is neuropsychology- and health psychology-trained with 40+ years of leadership in health education and structured, non-clinical recovery coaching and workplace workshops.\n\nWould you be open to reviewing a brief 1-page overview for your team at {{org}}?\n\nWarm regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
       },
       corporate_hr: {
         subject: "Retaining working caregivers & supporting return-to-work clarity at {{org}}",
-        body: "Hi {{name}},\n\nOne of the largest hidden drivers of turnover and absenteeism across {{city}} is employees quietly balancing dementia caregiving or returning to demanding roles after cancer treatment with unaddressed brain fog.\n\nDr. Lynn A. Fraley, PhD (www.drlaf.com) leads practical, science-backed workplace workshops and cognitive recovery coaching designed to support employee retention without clinical jargon.\n\nCould I share a 1-page workshop summary for your People & Culture team?\n\nBest,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
+        body: "Hi {{name}},\n\nOne of the largest hidden drivers of turnover and absenteeism across {{city}} is employees quietly balancing dementia caregiving or returning to demanding roles after cancer treatment with unaddressed brain fog.\n\nDr. Lynn A. Fraley, PhD (www.drlaf.com) is neuropsychology- and health psychology-trained and leads practical, science-backed workplace workshops and non-clinical cognitive recovery coaching designed to support employee retention without clinical jargon.\n\nCould I share a 1-page workshop summary for your People & Culture team?\n\nBest,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
       },
       uk_wellbeing: {
         subject: "Supporting working carers & post-treatment returners at {{org}}",
-        body: "Hi {{name}},\n\nAcross the UK, roughly 1 in 3 working carers have had to reduce hours or step back from progression due to the strain of caring for a loved one with dementia or recovering focus after cancer treatment.\n\nThrough Everwell (www.drlaf.com), Dr. Lynn A. Fraley, PhD delivers practical workplace wellbeing workshops and non-clinical cognitive recovery coaching for teams in {{city}}.\n\nMay I send across a 1-page summary for your People & Culture team?\n\nKind regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
+        body: "Hi {{name}},\n\nAcross the UK, roughly 1 in 3 working carers have had to reduce hours or step back from progression due to the strain of caring for a loved one with dementia or recovering focus after cancer treatment.\n\nThrough Everwell (www.drlaf.com), Dr. Lynn A. Fraley, PhD—who is neuropsychology- and health psychology-trained—delivers practical workplace wellbeing workshops and non-clinical cognitive recovery coaching for teams in {{city}}.\n\nMay I send across a 1-page summary for your People & Culture team?\n\nKind regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
       },
       au_morning: {
         subject: "Live cognitive recovery & working carer workshops for {{org}}",
-        body: "Hi {{name}},\n\nAustralian health data shows nearly half of families navigating dementia or post-treatment recovery leave clinical appointments without a practical day-to-day roadmap.\n\nDr. Lynn A. Fraley, PhD (www.drlaf.com) leads live, interactive cognitive recovery and carer resilience workshops during Australian morning hours (9:00 AM–12:00 PM AEST) for organisations in {{city}}.\n\nWould you be open to a concise 1-page overview of Dr. Fraley's programmes?\n\nWarm regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
+        body: "Hi {{name}},\n\nAustralian health data shows nearly half of families navigating dementia or post-treatment recovery leave clinical appointments without a practical day-to-day roadmap.\n\nDr. Lynn A. Fraley, PhD (www.drlaf.com) is neuropsychology- and health psychology-trained and leads live, interactive cognitive recovery and carer resilience workshops during Australian morning hours (9:00 AM–12:00 PM AEST) for organisations in {{city}}.\n\nWould you be open to a concise 1-page overview of Dr. Fraley's programmes?\n\nWarm regards,\nJowie Corrado • Executive Assistant to Dr. Lynn A. Fraley"
       }
     };
 
@@ -934,15 +996,48 @@
       leafletMap: null,
       leafletMarkersLayer: null,
       currentUserEmail: "",
+      presenceMap: {},
       logs: [
         { actor: "Jowie Corrado", text: "Initialized Everwell Multi-Region Portal (US, Canada, UK & Australia).", time: "Today at 09:00 AM" },
         { actor: "Dr. Lynn A. Fraley, PhD", text: "Approved updated Canada health hub outreach strategy and templates.", time: "Today at 09:20 AM" }
       ],
       authorizedUsers: [
-        { id: ADMIN_EMAIL, email: ADMIN_EMAIL, name: "Jowie Corrado (Admin)", role: "Admin" },
-        { id: "lynn@drlaf.com", email: "lynn@drlaf.com", name: "Dr. Lynn A. Fraley, PhD", role: "Contributor" }
+        { id: ADMIN_EMAIL, email: ADMIN_EMAIL, name: "Jowie Corrado", role: "Admin" },
+        { id: "lynn@drlaf.com", email: "lynn@drlaf.com", name: "Dr. Lynn A. Fraley, PhD", role: "Team Member" }
       ]
     };
+
+    // =========================================================================
+    // ROLE-BASED ACCESS CONTROL (ADMIN VS. TEAM MEMBER)
+    // =========================================================================
+    function isCurrentUserAdmin() {
+      const emailLower = (appState.currentUserEmail || "").toLowerCase().trim();
+      if (emailLower === ADMIN_EMAIL) return true;
+
+      if (emailLower) {
+        const byEmail = appState.authorizedUsers.find((u) => (u.email || "").toLowerCase() === emailLower);
+        if (byEmail) return byEmail.role === "Admin";
+      }
+
+      // Fallback for embedded preview / actor switching before sign-in
+      const adminSuffixRegex = /\s*\(Admin\)\s*/i;
+      const actorClean = (appState.activeActor || "").replace(adminSuffixRegex, "").trim().toLowerCase();
+      if (actorClean === "jowie corrado") return true;
+      const byName = appState.authorizedUsers.find(
+        (u) => (u.name || "").replace(adminSuffixRegex, "").trim().toLowerCase() === actorClean
+      );
+      return Boolean(byName && byName.role === "Admin");
+    }
+
+    function applyRolePermissions() {
+      const isAdmin = isCurrentUserAdmin();
+      document.querySelectorAll(".admin-only-control").forEach((el) => {
+        el.classList.toggle("hidden", !isAdmin);
+      });
+      if (!isAdmin) {
+        closeTeamAccessModal();
+      }
+    }
 
     // =========================================================================
     // CLOUD FIRESTORE PERSISTENCE HELPERS
@@ -985,6 +1080,15 @@
       }
     }
 
+    async function deleteCityFromCloud(cityId) {
+      if (!cloudSyncActive || !fbDb) return;
+      try {
+        await deleteDoc(doc(fbDb, "everwell_target_cities", cityId));
+      } catch (err) {
+        console.error("Cloud city delete error:", err);
+      }
+    }
+
     async function syncTemplateToCloud(key, tmplObj) {
       if (!cloudSyncActive || !fbDb) return;
       try {
@@ -1020,17 +1124,20 @@
           setCloudStatusBadge(true, "Live Cloud Sync Active");
           const cloudUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           const merged = [
-            { id: ADMIN_EMAIL, email: ADMIN_EMAIL, name: "Jowie Corrado (Admin)", role: "Admin" },
-            { id: "lynn@drlaf.com", email: "lynn@drlaf.com", name: "Dr. Lynn A. Fraley, PhD", role: "Contributor" }
+            { id: ADMIN_EMAIL, email: ADMIN_EMAIL, name: "Jowie Corrado", role: "Admin" },
+            { id: "lynn@drlaf.com", email: "lynn@drlaf.com", name: "Dr. Lynn A. Fraley, PhD", role: "Team Member" }
           ];
           cloudUsers.forEach((cu) => {
+            if (cu.role === "Contributor") cu.role = "Team Member";
             const idx = merged.findIndex((m) => m.id === cu.id || (cu.email && m.email === cu.email.toLowerCase()));
             if (idx >= 0) merged[idx] = { ...merged[idx], ...cu };
             else merged.push(cu);
           });
           appState.authorizedUsers = merged;
           syncActorDropdowns();
+          applyRolePermissions();
           renderAuthorizedUsersList();
+          renderOnlinePresenceUI();
         },
         (err) => {
           console.warn("Firestore users listener warning:", err.message);
@@ -1038,6 +1145,20 @@
         }
       );
       unsubscribers.push(unsubUsers);
+
+      const unsubPresence = onSnapshot(
+        collection(fbDb, "everwell_user_presence"),
+        (snap) => {
+          const nextMap = {};
+          snap.docs.forEach((d) => {
+            nextMap[d.id] = { id: d.id, ...d.data() };
+          });
+          appState.presenceMap = nextMap;
+          renderOnlinePresenceUI();
+        },
+        (err) => console.warn("Firestore presence listener warning:", err.message)
+      );
+      unsubscribers.push(unsubPresence);
 
       const unsubLeads = onSnapshot(
         collection(fbDb, "everwell_leads"),
@@ -1131,7 +1252,10 @@
     }
 
     function getContributorNames() {
-      const names = appState.authorizedUsers.map((u) => (u.name || "").replace(/\s*\(Admin\)\s*/i, "").trim()).filter(Boolean);
+      const adminSuffixRegex = /\s*\(Admin\)\s*/i;
+      const names = appState.authorizedUsers
+        .map((u) => (u.name || "").replace(adminSuffixRegex, "").trim())
+        .filter(Boolean);
       return [...new Set(["Jowie Corrado", "Dr. Lynn A. Fraley, PhD", ...names])];
     }
 
@@ -1152,15 +1276,85 @@
     window.setActiveActor = function (val) {
       appState.activeActor = val;
       syncActorDropdowns();
+      applyRolePermissions();
+      sendPresenceHeartbeat("online");
       showToast(`Acting as ${val}`);
     };
 
-    // =========================================================================
-    // AUTHENTICATION HANDLERS
-    // =========================================================================
     window.toggleSignInGate = function (show) {
       const gate = document.getElementById("auth-gate-overlay");
       if (gate) gate.classList.toggle("hidden", !show);
+    };
+
+    // =========================================================================
+    // TEAM ACCESS, LIVE PRESENCE & CONTRIBUTORS MODAL (ADMIN ONLY)
+    // =========================================================================
+    window.openTeamAccessModal = function () {
+      if (!isCurrentUserAdmin()) {
+        showToast("Admin access required to manage team members and view presence.", "terracotta");
+        return;
+      }
+      renderAuthorizedUsersList();
+      renderOnlinePresenceUI();
+      document.getElementById("team-access-modal").classList.remove("hidden");
+    };
+
+    window.closeTeamAccessModal = function () {
+      document.getElementById("team-access-modal").classList.add("hidden");
+    };
+
+    function renderAuthorizedUsersList() {
+      const container = document.getElementById("authorized-users-list");
+      if (!container) return;
+      const adminSuffixRegex = /\s*\(Admin\)\s*/i;
+      container.innerHTML = appState.authorizedUsers.map((u) => {
+        const cleanName = (u.name || "").replace(adminSuffixRegex, "").trim();
+        const emailPrefix = u.email ? (u.email + " • ") : "";
+        const currentRole = u.role === "Admin" ? "Admin" : "Team Member";
+        const isOwner = u.id === ADMIN_EMAIL;
+
+        const controlsHtml = isOwner
+          ? `<span class="px-2.5 py-1 rounded-lg bg-everwell-sage text-white text-[10px] font-bold">Owner • Admin</span>`
+          : `<div class="flex items-center gap-1.5">
+              <select onchange="updateAuthorizedUserRole('${u.id}', this.value)"
+                class="px-2 py-1 rounded-lg border border-everwell-border bg-white text-[11px] font-semibold text-everwell-charcoal">
+                <option value="Team Member" ${currentRole === "Team Member" ? "selected" : ""}>Team Member</option>
+                <option value="Admin" ${currentRole === "Admin" ? "selected" : ""}>Admin</option>
+              </select>
+              <button onclick="removeAuthorizedUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Remove</button>
+            </div>`;
+
+        return `
+        <div class="p-3 rounded-xl bg-everwell-cream border border-everwell-border flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-bold text-everwell-charcoal truncate">${cleanName}</p>
+            <p class="text-slate-500 truncate">${emailPrefix}${currentRole}</p>
+          </div>
+          ${controlsHtml}
+        </div>
+      `;
+      }).join("");
+    }
+
+    window.updateAuthorizedUserRole = async function (id, newRole) {
+      if (!isCurrentUserAdmin()) {
+        showToast("Only Admins can change member roles.", "terracotta");
+        return;
+      }
+      if (id === ADMIN_EMAIL) return;
+      const member = appState.authorizedUsers.find((u) => u.id === id);
+      if (!member) return;
+      member.role = newRole;
+      if (cloudSyncActive && fbDb) {
+        try {
+          await setDoc(doc(fbDb, "everwell_authorized_users", id), { role: newRole }, { merge: true });
+        } catch (err) {
+          console.error("Error updating user role:", err);
+        }
+      }
+      renderAuthorizedUsersList();
+      applyRolePermissions();
+      showToast(`Updated ${member.name} to ${newRole}`);
     };
 
     window.toggleEmailAuthMode = function () {
@@ -1175,12 +1369,13 @@
       if (emailLower === ADMIN_EMAIL || emailLower === "lynn@drlaf.com") {
         return { authorized: true, name: emailLower === ADMIN_EMAIL ? "Jowie Corrado" : "Dr. Lynn A. Fraley, PhD" };
       }
+      const adminSuffixRegex = /\s*\(Admin\)\s*/i;
       if (fbDb) {
         try {
           const snap = await getDoc(doc(fbDb, "everwell_authorized_users", emailLower));
           if (snap.exists()) {
             const data = snap.data();
-            return { authorized: true, name: (data.name || emailLower).replace(/\s*\(Admin\)\s*/i, "").trim() };
+            return { authorized: true, name: (data.name || emailLower).replace(adminSuffixRegex, "").trim() };
           }
         } catch (err) {
           console.warn("Direct Firestore auth check fallback:", err);
@@ -1188,7 +1383,7 @@
       }
       const localMatch = appState.authorizedUsers.find((u) => (u.email || "").toLowerCase() === emailLower);
       if (localMatch) {
-        return { authorized: true, name: localMatch.name.replace(/\s*\(Admin\)\s*/i, "").trim() };
+        return { authorized: true, name: localMatch.name.replace(adminSuffixRegex, "").trim() };
       }
       return { authorized: false, name: "" };
     }
@@ -1216,6 +1411,7 @@
         toggleSignInGate(false);
         syncActorDropdowns();
         attachCloudListeners();
+        sendPresenceHeartbeat("online");
         showToast(`Signed in as ${check.name}`);
       } catch (err) {
         errBox.textContent = err.message || "Google Sign-In could not complete in this browser frame.";
@@ -1241,6 +1437,7 @@
         appState.activeActor = check.name;
         toggleSignInGate(false);
         syncActorDropdowns();
+        sendPresenceHeartbeat("online");
         showToast(`Signed in as ${check.name}`);
         return;
       }
@@ -1256,6 +1453,7 @@
         toggleSignInGate(false);
         syncActorDropdowns();
         attachCloudListeners();
+        sendPresenceHeartbeat("online");
         showToast(`Signed in as ${check.name}`);
       } catch (err) {
         errBox.textContent = err.message || "Authentication failed. Check your password or click 'First time here? Create Password'.";
@@ -1264,6 +1462,7 @@
     };
 
     window.handleSignOutClick = async function () {
+      await sendPresenceHeartbeat("offline");
       detachCloudListeners();
       if (fbAuth) {
         try { await signOut(fbAuth); } catch (_) {}
@@ -1289,6 +1488,7 @@
       if (tabId === "map") {
         setTimeout(() => initOrRefreshLeafletMap(), 80);
       }
+      sendPresenceHeartbeat("online");
       lucide.createIcons();
     };
 
@@ -1316,16 +1516,19 @@
 
       const priorityLeads = active.filter((l) => l.stage !== "Active Partner").slice(0, 4);
       document.getElementById("radar-count-badge").textContent = `${priorityLeads.length} priority`;
-      document.getElementById("priority-radar-list").innerHTML = priorityLeads.map((l) => `
+      document.getElementById("priority-radar-list").innerHTML = priorityLeads.map((l) => {
+        const updatedBy = l.lastUpdatedBy || "Jowie Corrado";
+        return `
         <div class="p-3.5 rounded-xl bg-everwell-cream border border-everwell-border flex items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-bold uppercase text-everwell-terracotta">${l.region} • ${l.city}, ${l.state} • ${l.stage}</span>
             <p class="text-xs font-bold text-everwell-charcoal">${l.name} — ${l.org}</p>
-            <p class="text-[11px] text-slate-500">Updated by ${l.lastUpdatedBy || "Jowie Corrado"}</p>
+            <p class="text-[11px] text-slate-500">Updated by ${updatedBy}</p>
           </div>
           <button onclick="advanceLeadStage('${l.id}')" class="px-3 py-1.5 rounded-lg bg-everwell-sage text-white text-[11px] font-semibold shrink-0">Advance →</button>
         </div>
-      `).join("") || `<p class="text-xs text-slate-500">All active leads are currently at Active Partner stage.</p>`;
+      `;
+      }).join("") || `<p class="text-xs text-slate-500">All active leads are currently at Active Partner stage.</p>`;
 
       const regions = [
         { code: "US", label: "United States" },
@@ -1525,18 +1728,21 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-everwell-border">
-                ${filtered.map((l) => `
+                ${filtered.map((l) => {
+                  const updatedBy = l.lastUpdatedBy || "Jowie Corrado";
+                  return `
                   <tr class="hover:bg-everwell-cream">
                     <td class="p-3"><strong>${l.name}</strong><br><span class="text-slate-500">${l.org}</span></td>
                     <td class="p-3">${l.region} • ${l.city}, ${l.state}</td>
                     <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-everwell-sand font-semibold">${l.stage}</span></td>
-                    <td class="p-3 text-slate-600">${l.lastUpdatedBy || "Jowie Corrado"}<br><span class="text-[10px] text-slate-400">${formatAuditTimestamp(l.updatedAt)}</span></td>
+                    <td class="p-3 text-slate-600">${updatedBy}<br><span class="text-[10px] text-slate-400">${formatAuditTimestamp(l.updatedAt)}</span></td>
                     <td class="p-3 text-right space-x-1">
                       <button onclick="openEditLeadModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-everwell-sand font-semibold">Edit</button>
                       <button onclick="openArchiveModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Archive</button>
                     </td>
                   </tr>
-                `).join("")}
+                `;
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -1546,7 +1752,11 @@
 
       container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${filtered.map((l) => `
+          ${filtered.map((l) => {
+            const emailText = l.email ? (" • " + l.email) : "";
+            const notesText = l.notes || "No outreach notes logged yet.";
+            const updatedBy = l.lastUpdatedBy || "Jowie Corrado";
+            return `
             <div class="bg-white border border-everwell-border rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2">
@@ -1554,11 +1764,11 @@
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-everwell-sage border border-emerald-200 text-[11px] font-bold">${l.stage}</span>
                 </div>
                 <h4 class="serif-heading text-lg font-bold text-everwell-charcoal">${l.org}</h4>
-                <p class="text-xs font-semibold text-everwell-teal">${l.name} ${l.email ? `• ${l.email}` : ""}</p>
-                <p class="text-xs text-slate-600 mt-2 bg-everwell-cream p-2.5 rounded-xl border border-everwell-border">${l.notes || "No outreach notes logged yet."}</p>
+                <p class="text-xs font-semibold text-everwell-teal">${l.name}${emailText}</p>
+                <p class="text-xs text-slate-600 mt-2 bg-everwell-cream p-2.5 rounded-xl border border-everwell-border">${notesText}</p>
               </div>
               <div class="pt-3 border-t border-everwell-border flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span class="text-slate-500">Updated by <strong>${l.lastUpdatedBy || "Jowie Corrado"}</strong> • ${formatAuditTimestamp(l.updatedAt)}</span>
+                <span class="text-slate-500">Updated by <strong>${updatedBy}</strong> • ${formatAuditTimestamp(l.updatedAt)}</span>
                 <div class="flex gap-1.5">
                   <button onclick="prepareEmailForLead('${l.id}')" class="px-2.5 py-1 rounded-lg bg-everwell-sage text-white font-semibold">Prepare Email</button>
                   <button onclick="openEditLeadModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-everwell-sand text-everwell-charcoal font-semibold">Edit</button>
@@ -1566,7 +1776,8 @@
                 </div>
               </div>
             </div>
-          `).join("")}
+          `;
+          }).join("")}
         </div>
       `;
     }
@@ -1692,23 +1903,28 @@
         container.innerHTML = `<div class="col-span-full bg-white border border-everwell-border rounded-2xl p-10 text-center text-xs text-slate-500">The Archive Vault is currently empty.</div>`;
         return;
       }
-      container.innerHTML = archived.map((l) => `
+      container.innerHTML = archived.map((l) => {
+        const archivedBy = l.archivedBy || "Jowie Corrado";
+        const reason = l.archiveReason || "Archived";
+        const updatedBy = l.lastUpdatedBy || "Jowie Corrado";
+        return `
         <div class="bg-white border border-everwell-border rounded-2xl p-5 shadow-2xs space-y-3">
           <div class="flex justify-between items-center text-[11px]">
             <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 font-bold text-slate-600">${l.region} • ${l.city}, ${l.state}</span>
-            <span class="text-slate-400">Archived by ${l.archivedBy || "Jowie Corrado"}</span>
+            <span class="text-slate-400">Archived by ${archivedBy}</span>
           </div>
           <div>
             <h4 class="serif-heading text-base font-bold text-everwell-charcoal">${l.org}</h4>
-            <p class="text-xs text-slate-600">${l.name} • Reason: <strong>${l.archiveReason || "Archived"}</strong></p>
-            <p class="text-[11px] text-slate-400 mt-1">Last edited by ${l.lastUpdatedBy || "Jowie Corrado"} (${formatAuditTimestamp(l.updatedAt)})</p>
+            <p class="text-xs text-slate-600">${l.name} • Reason: <strong>${reason}</strong></p>
+            <p class="text-[11px] text-slate-400 mt-1">Last edited by ${updatedBy} (${formatAuditTimestamp(l.updatedAt)})</p>
           </div>
           <div class="flex justify-end gap-2 pt-2 border-t border-everwell-border">
             <button onclick="restoreLeadFromArchive('${l.id}')" class="px-3 py-1.5 rounded-lg bg-everwell-sage text-white text-xs font-semibold">Restore</button>
             <button onclick="permanentlyDeleteLead('${l.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Delete</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     window.restoreLeadFromArchive = function (leadId) {
@@ -1862,7 +2078,7 @@
     };
 
     // =========================================================================
-    // INTERACTIVE TARGET CITIES MAP & CAMPAIGN TRACKER
+    // INTERACTIVE TARGET CITIES MAP, CAMPAIGN TRACKER & CITY REMOVAL
     // =========================================================================
     function getStatusPinColor(status) {
       if (status === "Completed") return "#059669";
@@ -1901,9 +2117,20 @@
         marker.on("click", () => {
           appState.selectedCityId = city.id;
           renderSelectedCityDetail();
+          renderTargetCitiesDirectory();
         });
         marker.addTo(appState.leafletMarkersLayer);
       });
+    };
+
+    window.selectTargetCity = function (cityId) {
+      appState.selectedCityId = cityId;
+      renderSelectedCityDetail();
+      renderTargetCitiesDirectory();
+      const city = appState.targetCities.find((c) => c.id === cityId);
+      if (city && appState.leafletMap) {
+        appState.leafletMap.setView([city.lat, city.lng], 5);
+      }
     };
 
     function renderSelectedCityDetail() {
@@ -1919,23 +2146,33 @@
         .map((n) => `<option value="${n}" ${n === appState.activeActor ? "selected" : ""}>${n}</option>`)
         .join("");
 
+      const focusText = city.focus || "Regional health & employer outreach hub.";
+      const updatedBy = city.lastUpdatedBy || "Jowie Corrado";
+      const commentsList = city.comments || [];
+
       panel.innerHTML = `
         <div class="space-y-4">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-everwell-terracotta">${city.region} • ${city.state}</span>
               <h3 class="serif-heading text-xl font-bold text-everwell-charcoal">${city.city}</h3>
             </div>
-            <select onchange="updateTargetCityStatus('${city.id}', this.value)"
-              class="px-3 py-1.5 rounded-xl border border-everwell-border text-xs font-bold bg-everwell-cream">
-              ${["Planned", "Under Campaign", "In Progress", "Completed"].map((st) => `<option value="${st}" ${city.status === st ? "selected" : ""}>${st}</option>`).join("")}
-            </select>
+            <div class="flex items-center gap-1.5">
+              <select onchange="updateTargetCityStatus('${city.id}', this.value)"
+                class="px-3 py-1.5 rounded-xl border border-everwell-border text-xs font-bold bg-everwell-cream">
+                ${["Planned", "Under Campaign", "In Progress", "Completed"].map((st) => `<option value="${st}" ${city.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+              <button type="button" onclick="openRemoveCityModal('${city.id}')" title="Remove Target City"
+                class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                Remove
+              </button>
+            </div>
           </div>
-          <p class="text-xs text-slate-600 bg-everwell-cream p-3 rounded-xl border border-everwell-border">${city.focus || "Regional health & employer outreach hub."}</p>
-          <p class="text-[11px] text-slate-400">Last updated by <strong>${city.lastUpdatedBy || "Jowie Corrado"}</strong></p>
+          <p class="text-xs text-slate-600 bg-everwell-cream p-3 rounded-xl border border-everwell-border">${focusText}</p>
+          <p class="text-[11px] text-slate-400">Last updated by <strong>${updatedBy}</strong></p>
 
           <div class="pt-3 border-t border-everwell-border space-y-2.5">
-            <h4 class="text-xs font-bold uppercase text-everwell-sage">City Notes &amp; Team Comments (${(city.comments || []).length})</h4>
+            <h4 class="text-xs font-bold uppercase text-everwell-sage">City Notes &amp; Team Comments (${commentsList.length})</h4>
             <form onsubmit="addTargetCityComment(event, '${city.id}')" class="space-y-2">
               <select id="new-city-comment-actor" class="w-full px-3 py-1.5 rounded-xl border border-everwell-border text-xs bg-white font-semibold">
                 ${contributorOptions}
@@ -1947,7 +2184,7 @@
               </div>
             </form>
             <div class="space-y-2 max-h-44 overflow-y-auto">
-              ${(city.comments || []).map((c) => `
+              ${commentsList.map((c) => `
                 <div class="p-2.5 rounded-xl bg-everwell-cream border border-everwell-border text-xs">
                   <div class="flex justify-between text-[11px] text-slate-500 mb-0.5">
                     <strong class="text-everwell-charcoal">${c.author}</strong>
@@ -1967,18 +2204,67 @@
       if (!dir) return;
       const regFilter = document.getElementById("map-region-filter")?.value || "ALL";
       const list = appState.targetCities.filter((c) => regFilter === "ALL" || c.region === regFilter);
-      dir.innerHTML = list.map((c) => `
-        <div onclick="appState.selectedCityId='${c.id}'; renderSelectedCityDetail();"
-          class="p-4 rounded-xl border ${c.id === appState.selectedCityId ? "border-everwell-sage bg-everwell-cream" : "border-everwell-border bg-white"} hover:border-everwell-sage cursor-pointer transition space-y-1.5">
-          <div class="flex items-center justify-between text-[11px]">
+      if (list.length === 0) {
+        dir.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500">No target cities in this region yet. Click "+ Add Target City" to pin one.</div>`;
+        return;
+      }
+      dir.innerHTML = list.map((c) => {
+        const cardStyle = c.id === appState.selectedCityId ? "border-everwell-sage bg-everwell-cream" : "border-everwell-border bg-white";
+        const focusSnippet = c.focus || "";
+        return `
+        <div onclick="selectTargetCity('${c.id}')"
+          class="p-4 rounded-xl border ${cardStyle} hover:border-everwell-sage cursor-pointer transition space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
             <span class="font-bold text-everwell-terracotta">${c.region}</span>
-            <span class="px-2 py-0.5 rounded-full bg-everwell-sand font-semibold">${c.status}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-everwell-sand font-semibold">${c.status}</span>
+              <button type="button" onclick="event.stopPropagation(); openRemoveCityModal('${c.id}');" title="Remove City"
+                class="p-1 rounded-lg hover:bg-rose-100 text-slate-400 hover:text-rose-700 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
           <h4 class="serif-heading text-base font-bold text-everwell-charcoal">${c.city}, ${c.state}</h4>
-          <p class="text-xs text-slate-500 line-clamp-2">${c.focus || ""}</p>
+          <p class="text-xs text-slate-500 line-clamp-2">${focusSnippet}</p>
         </div>
-      `).join("");
+      `;
+      }).join("");
+      lucide.createIcons();
     }
+
+    window.openRemoveCityModal = function (cityId) {
+      const city = appState.targetCities.find((c) => c.id === cityId);
+      if (!city) return;
+      document.getElementById("remove-city-id-input").value = city.id;
+      document.getElementById("remove-city-label").textContent = `${city.city}, ${city.state} (${city.region})`;
+      document.getElementById("remove-city-actor-label").textContent = appState.activeActor || "Jowie Corrado";
+      document.getElementById("remove-city-modal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+
+    window.closeRemoveCityModal = function () {
+      document.getElementById("remove-city-modal").classList.add("hidden");
+    };
+
+    window.confirmRemoveTargetCity = function () {
+      const cityId = document.getElementById("remove-city-id-input").value;
+      const city = appState.targetCities.find((c) => c.id === cityId);
+      if (!city) {
+        closeRemoveCityModal();
+        return;
+      }
+      const actor = appState.activeActor || "Jowie Corrado";
+      appState.targetCities = appState.targetCities.filter((c) => c.id !== cityId);
+      if (appState.selectedCityId === cityId) {
+        appState.selectedCityId = appState.targetCities[0]?.id || "";
+      }
+      deleteCityFromCloud(cityId);
+      closeRemoveCityModal();
+      addActivityLog(`Removed target city ${city.city}, ${city.state} (${city.region}) from map.`, actor);
+      refreshAllViews();
+      initOrRefreshLeafletMap();
+      showToast(`Removed ${city.city}, ${city.state}`, "terracotta");
+    };
 
     window.updateTargetCityStatus = function (cityId, newStatus) {
       const city = appState.targetCities.find((c) => c.id === cityId);
@@ -2081,35 +2367,179 @@
     };
 
     // =========================================================================
-    // TEAM ACCESS & CONTRIBUTORS MODAL
+    // REAL-TIME ONLINE PRESENCE TRACKING
     // =========================================================================
-    window.openTeamAccessModal = function () {
-      renderAuthorizedUsersList();
-      document.getElementById("team-access-modal").classList.remove("hidden");
+    const TAB_LABELS = {
+      dashboard: "Executive Overview",
+      crm: "Multi-Region Partner CRM",
+      playbook: "Outreach Guide & Templates",
+      map: "Target Cities Map",
+      archive: "Archive Vault"
     };
 
-    window.closeTeamAccessModal = function () {
-      document.getElementById("team-access-modal").classList.add("hidden");
-    };
+    function getPresenceDocId() {
+      const email = (appState.currentUserEmail || "").toLowerCase().trim();
+      if (email) return email;
+      return "actor_" + (appState.activeActor || "Jowie Corrado").toLowerCase().replace(/[^a-z0-9]/g, "_");
+    }
 
-    function renderAuthorizedUsersList() {
-      const container = document.getElementById("authorized-users-list");
-      if (!container) return;
-      container.innerHTML = appState.authorizedUsers.map((u) => `
-        <div class="p-3 rounded-xl bg-everwell-cream border border-everwell-border flex items-center justify-between gap-2 text-xs">
-          <div>
-            <p class="font-bold text-everwell-charcoal">${u.name}</p>
-            <p class="text-slate-500">${u.email ? `${u.email} • ` : ""}${u.role || "Contributor"}</p>
+    async function sendPresenceHeartbeat(status = "online") {
+      const id = getPresenceDocId();
+      const record = {
+        id,
+        name: appState.activeActor || "Jowie Corrado",
+        email: appState.currentUserEmail || "",
+        status,
+        lastSeen: new Date().toISOString(),
+        activeTab: TAB_LABELS[appState.activeTab] || "Executive Overview"
+      };
+      appState.presenceMap[id] = record;
+      renderOnlinePresenceUI();
+
+      if (cloudSyncActive && fbDb) {
+        try {
+          await setDoc(doc(fbDb, "everwell_user_presence", id), record, { merge: true });
+        } catch (err) {
+          console.warn("Presence heartbeat warning:", err.message);
+        }
+      }
+    }
+
+    function getOnlineUsersList() {
+      const now = Date.now();
+      const online = [];
+      const seenKeys = new Set();
+
+      Object.values(appState.presenceMap).forEach((p) => {
+        if (!p || p.status === "offline") return;
+        const lastMs = p.lastSeen ? new Date(p.lastSeen).getTime() : 0;
+        if (now - lastMs <= 90000) {
+          const key = (p.email || p.name || p.id).toLowerCase();
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            online.push(p);
+          }
+        }
+      });
+
+      // Guarantee current local session appears online even in local preview mode
+      const selfKey = (appState.currentUserEmail || appState.activeActor || "Jowie Corrado").toLowerCase();
+      if (!seenKeys.has(selfKey)) {
+        online.unshift({
+          id: getPresenceDocId(),
+          name: appState.activeActor || "Jowie Corrado",
+          email: appState.currentUserEmail || "",
+          status: "online",
+          lastSeen: new Date().toISOString(),
+          activeTab: TAB_LABELS[appState.activeTab] || "Executive Overview"
+        });
+      }
+      return online;
+    }
+
+    function renderOnlinePresenceUI() {
+      const onlineUsers = getOnlineUsersList();
+      const headerText = document.getElementById("online-users-header-text");
+      if (headerText) {
+        headerText.textContent = "Online (" + onlineUsers.length + ")";
+      }
+
+      const crmPillsEl = document.getElementById("crm-online-members-pills");
+      if (crmPillsEl) {
+        crmPillsEl.innerHTML = onlineUsers.map((u) => {
+          const tabTag = u.activeTab ? (" • " + u.activeTab) : "";
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-everwell-charcoal text-[11px] font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>${u.name}</span>
+              <span class="text-[10px] font-normal text-slate-500">${tabTag}</span>
+            </span>
+          `;
+        }).join("");
+      }
+
+      const summaryEl = document.getElementById("presence-summary-count");
+      if (summaryEl) {
+        summaryEl.textContent = onlineUsers.length + " online now";
+      }
+
+      const listEl = document.getElementById("live-presence-list");
+      if (!listEl) return;
+
+      const onlineByEmail = new Map();
+      const onlineByName = new Map();
+      const adminSuffixRegex = /\s*\(Admin\)\s*/i;
+      onlineUsers.forEach((u) => {
+        if (u.email) onlineByEmail.set(u.email.toLowerCase(), u);
+        if (u.name) onlineByName.set(u.name.replace(adminSuffixRegex, "").trim().toLowerCase(), u);
+      });
+
+      const rows = [];
+      const accounted = new Set();
+
+      appState.authorizedUsers.forEach((member) => {
+        const cleanName = (member.name || "").replace(adminSuffixRegex, "").trim();
+        const emailLower = (member.email || "").toLowerCase();
+        const match = (emailLower && onlineByEmail.get(emailLower)) || onlineByName.get(cleanName.toLowerCase());
+        if (match) accounted.add((match.email || match.name).toLowerCase());
+
+        rows.push({
+          name: cleanName || member.email,
+          email: member.email,
+          isOnline: Boolean(match),
+          activeTab: match ? match.activeTab : "",
+          lastSeen: match ? match.lastSeen : ""
+        });
+      });
+
+      onlineUsers.forEach((u) => {
+        const key = (u.email || u.name).toLowerCase();
+        if (!accounted.has(key)) {
+          rows.push({
+            name: u.name,
+            email: u.email,
+            isOnline: true,
+            activeTab: u.activeTab,
+            lastSeen: u.lastSeen
+          });
+        }
+      });
+
+      rows.sort((a, b) => Number(b.isOnline) - Number(a.isOnline));
+
+      listEl.innerHTML = rows.map((r) => {
+        const dotClass = r.isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-300";
+        const subText = r.isOnline ? ("Viewing: " + r.activeTab) : (r.email || "Authorized Contributor");
+        const badgeClass = r.isOnline
+          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+          : "bg-slate-100 text-slate-500";
+        const badgeLabel = r.isOnline ? "Online now" : "Offline";
+        return `
+        <div class="px-3 py-2 rounded-lg bg-white border border-everwell-border flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span>
+            <div class="truncate">
+              <p class="font-semibold text-everwell-charcoal truncate">${r.name}</p>
+              <p class="text-[10px] text-slate-500 truncate">${subText}</p>
+            </div>
           </div>
-          ${u.id !== ADMIN_EMAIL ? `<button onclick="removeAuthorizedUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold">Remove</button>` : `<span class="text-[10px] font-bold text-everwell-sage">Owner</span>`}
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
+            ${badgeLabel}
+          </span>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     document.getElementById("add-authorized-user-form").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (!isCurrentUserAdmin()) {
+        showToast("Only Admins can authorize new team members.", "terracotta");
+        return;
+      }
       const nameVal = document.getElementById("new-auth-name").value.trim();
       const emailVal = document.getElementById("new-auth-email").value.trim().toLowerCase();
+      const roleVal = document.getElementById("new-auth-role").value || "Team Member";
       if (!nameVal) return;
 
       const id = emailVal || "member-" + Date.now();
@@ -2117,10 +2547,15 @@
         id,
         name: nameVal,
         email: emailVal,
-        role: "Contributor",
+        role: roleVal,
         addedAt: new Date().toISOString()
       };
-      appState.authorizedUsers.push(memberRecord);
+      const existingIdx = appState.authorizedUsers.findIndex((u) => u.id === id);
+      if (existingIdx >= 0) {
+        appState.authorizedUsers[existingIdx] = memberRecord;
+      } else {
+        appState.authorizedUsers.push(memberRecord);
+      }
       if (cloudSyncActive && fbDb) {
         try {
           await setDoc(doc(fbDb, "everwell_authorized_users", id), memberRecord, { merge: true });
@@ -2130,13 +2565,20 @@
       }
       document.getElementById("new-auth-name").value = "";
       document.getElementById("new-auth-email").value = "";
+      document.getElementById("new-auth-role").value = "Team Member";
       syncActorDropdowns();
       renderAuthorizedUsersList();
+      renderOnlinePresenceUI();
       renderSelectedCityDetail();
-      showToast(`Added team member: ${nameVal}`);
+      showToast(`Authorized ${nameVal} as ${roleVal}`);
     });
 
     window.removeAuthorizedUser = async function (id) {
+      if (!isCurrentUserAdmin()) {
+        showToast("Only Admins can remove team members.", "terracotta");
+        return;
+      }
+      if (id === ADMIN_EMAIL) return;
       appState.authorizedUsers = appState.authorizedUsers.filter((u) => u.id !== id);
       if (cloudSyncActive && fbDb) {
         try {
@@ -2147,6 +2589,7 @@
       }
       syncActorDropdowns();
       renderAuthorizedUsersList();
+      renderOnlinePresenceUI();
       showToast("Removed team member", "terracotta");
     };
 
@@ -2155,6 +2598,7 @@
     // =========================================================================
     function refreshAllViews() {
       syncActorDropdowns();
+      applyRolePermissions();
       const activeCount = appState.leads.filter((l) => !l.archived).length;
       const archiveCount = appState.leads.filter((l) => l.archived).length;
       document.getElementById("nav-badge-crm").textContent = activeCount;
@@ -2169,17 +2613,32 @@
       renderSelectedCityDetail();
       renderTargetCitiesDirectory();
       renderArchiveVault();
+      renderOnlinePresenceUI();
       lucide.createIcons();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       refreshAllViews();
+      sendPresenceHeartbeat("online");
 
-      const isEmbeddedPreview = window.location.hostname.includes("googleusercontent") || window.location.protocol === "about:";
+      setInterval(() => {
+        if (!document.hidden) {
+          sendPresenceHeartbeat("online");
+        }
+        renderOnlinePresenceUI();
+      }, 25000);
+
+      window.addEventListener("focus", () => sendPresenceHeartbeat("online"));
+      window.addEventListener("beforeunload", () => {
+        sendPresenceHeartbeat("offline");
+      });
+
+      const isEmbeddedPreview = window.location.hostname.includes("googleusercontent") || window.location.protocol === "about:" || window.self !== window.top;
       if (isEmbeddedPreview) {
         toggleSignInGate(false);
         const closePreviewBtn = document.getElementById("close-gate-preview-btn");
         if (closePreviewBtn) closePreviewBtn.classList.remove("hidden");
+        setCloudStatusBadge(false, "Local Preview Mode");
       }
 
       if (fbAuth) {
