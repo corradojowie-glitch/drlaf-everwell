@@ -1017,7 +1017,7 @@
       const unsubUsers = onSnapshot(
         collection(fbDb, "everwell_authorized_users"),
         (snap) => {
-          setCloudStatusBadge(true, "Live Cloud Sync: new-amplified-portal");
+          setCloudStatusBadge(true, "Live Cloud Sync Active");
           const cloudUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           const merged = [
             { id: ADMIN_EMAIL, email: ADMIN_EMAIL, name: "Jowie Corrado (Admin)", role: "Admin" },
