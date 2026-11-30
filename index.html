@@ -47,7 +47,7 @@
     }
   </script>
   <style>
-    /* Base & Fallback Styles (guarantees visual styling even if external CDN is delayed) */
+    /* Base & Fallback Styles */
     *, *::before, *::after { box-sizing: border-box; }
     html {
       font-size: 16px;
@@ -161,7 +161,6 @@
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-30 bg-everwell-sage text-white border-b border-everwell-sageHover shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
-      <!-- Clean Typography-Only Header Stack -->
       <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -187,7 +186,6 @@
             <span> • Dr. Lynn A. Fraley, PhD • Prepared &amp; Maintained by Jowie Corrado, Executive Assistant</span>
           </p>
 
-          <!-- Aligned Controls: Acting As Selector, Team Access, Add Partner Lead, Sign Out -->
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-1.5 bg-everwell-sageHover border border-white/15 rounded-xl px-2.5 py-1.5 text-xs">
               <span class="text-emerald-200/80">Acting as:</span>
@@ -220,7 +218,7 @@
       </div>
     </div>
 
-    <!-- Primary Module Tabs (6 Pages in Requested Sequence) -->
+    <!-- Primary Module Tabs -->
     <nav class="bg-everwell-sageHover border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button onclick="switchMainTab('dashboard')" id="nav-tab-dashboard" data-page-key="dashboard"
@@ -553,7 +551,7 @@
         </div>
       </div>
 
-      <!-- DEDICATED PRODUCTIVITY PLANNER WORKSPACE (EISENHOWER MATRIX + BRAIN DUMP) -->
+      <!-- DEDICATED PRODUCTIVITY PLANNER WORKSPACE -->
       <div id="eod-planner-workspace" class="hidden space-y-6">
         <div class="bg-white border border-everwell-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
           <div>
@@ -577,10 +575,8 @@
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          <!-- Left 8 Cols: 4-Quadrant Eisenhower Matrix -->
           <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4" id="eisenhower-matrix-grid"></div>
 
-          <!-- Right 4 Cols: Brain Dump & Quick Idea Capture -->
           <div class="xl:col-span-4 bg-white border border-everwell-border rounded-2xl p-5 shadow-2xs space-y-4">
             <div class="border-b border-everwell-border pb-3">
               <span class="text-[10px] font-bold uppercase tracking-widest text-everwell-teal">Idea &amp; Note Capture</span>
@@ -604,7 +600,6 @@
 
       <!-- STANDARD EOD REPORT WORKSPACE WRAPPER -->
       <div id="eod-report-main-workspace" class="space-y-6">
-        <!-- Shift Date, Start/End Clock & One-Click Automation Controls -->
         <div class="bg-white border border-everwell-border rounded-2xl p-5 shadow-2xs space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
             <div>
@@ -661,7 +656,6 @@
           </div>
         </div>
 
-        <!-- Two-Column Workspace: Left = Task Blocks & Timesheet | Right = Live Outlook Report Preview -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           <!-- Left 7 Columns -->
           <div class="xl:col-span-7 space-y-5">
@@ -731,7 +725,7 @@
             </div>
           </div>
 
-          <!-- Right 5 Columns: Live Outlook EOD Report Card + One-Click Copy Image & Save PDF -->
+          <!-- Right 5 Columns: Live Outlook EOD Report Card -->
           <div class="xl:col-span-5 space-y-3 xl:sticky xl:top-24">
             <div class="bg-white border border-everwell-border rounded-2xl p-4 shadow-2xs space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -755,94 +749,7 @@
                 </div>
               </div>
 
-              <!-- Capturable Clean Report Container -->
-              <div id="eod-outlook-export-card" class="bg-white border border-slate-300 p-4 sm:p-5 rounded-lg text-slate-900 space-y-3.5" style="font-family: Arial, Helvetica, sans-serif;">
-                <div>
-                  <div style="font-weight: 700; font-size: 12.5px; color: #0f172a; margin-bottom: 5px;">Tasks Summary:</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 10px; border: 1px solid #1e293b;">
-                    <thead>
-                      <tr style="background-color: #13383a; color: #ffffff;">
-                        <th style="border: 1px solid #1e293b; padding: 5px 7px; text-align: center; width: 22%;">Task</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 7px; text-align: center; width: 35%;">Completed</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 7px; text-align: center; width: 26%;">Next Steps</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 7px; text-align: center; width: 17%;">Timeframe</th>
-                      </tr>
-                    </thead>
-                    <tbody id="eod-preview-tasks-tbody"></tbody>
-                    <tfoot>
-                      <tr>
-                        <td colspan="3" style="border: 1px solid #1e293b; padding: 6px 8px; background-color: #f8fafc;"></td>
-                        <td style="border: 1px solid #1e293b; padding: 6px 8px; text-align: center; background-color: #e2e8f0; font-weight: 700; font-size: 10px;">
-                          Total Worked Hours:<br />
-                          <span id="eod-preview-total-hours-cell" style="font-weight: 600;">8 hours</span>
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-
-                <div>
-                  <div style="font-weight: 700; font-size: 12.5px; color: #0f172a; margin-bottom: 2px;">Total Hours Worked:</div>
-                  <div id="eod-preview-daily-label" style="font-style: italic; font-size: 11px; color: #1e293b; margin-bottom: 4px;">Daily (12/01/2026)</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 10px; border: 1px solid #1e293b;">
-                    <thead>
-                      <tr style="background-color: #13383a; color: #ffffff;">
-                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center;">Date</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center;">Day</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center;">Start Time</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center;">End Time</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center;">Total Worked Hours</th>
-                      </tr>
-                    </thead>
-                    <tbody id="eod-preview-daily-tbody"></tbody>
-                  </table>
-                </div>
-
-                <div>
-                  <div id="eod-preview-weekly-label" style="font-style: italic; font-size: 11px; color: #1e293b; margin-bottom: 4px;">Weekly (12/01/2026)</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 9.5px; border: 1px solid #1e293b;">
-                    <thead>
-                      <tr style="background-color: #13383a; color: #ffffff;">
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Week</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Sun</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Mon</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Tue</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Wed</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Thu</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Fri</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Sat</th>
-                        <th style="border: 1px solid #1e293b; padding: 4px 4px; text-align: center;">Total</th>
-                      </tr>
-                    </thead>
-                    <tbody id="eod-preview-weekly-tbody"></tbody>
-                  </table>
-                </div>
-
-                <div id="eod-preview-signoff-block" style="margin-top: 18px; font-size: 11px; line-height: 1.5; color: #111827;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 6: ARCHIVE VAULT -->
-    <!-- =================================================================== -->
-    <section id="tab-archive" class="hidden space-y-5">
-      <div class="bg-white border border-everwell-border rounded-2xl p-5 shadow-2xs">
-        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Archived Records</span>
-        <h2 class="serif-heading text-xl font-bold text-everwell-charcoal mt-1">Archive Vault</h2>
-        <p class="text-xs text-slate-600 mt-0.5">Archived leads with contributor audit trails. Restore any record back to the active CRM or permanently delete it.</p>
-      </div>
-      <div id="archive-vault-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- FOOTER (TEXT ONLY — NO LOGO) -->
-  <!-- ===================================================================== -->
-              <!-- Capturable Clean Report Container (Refined Compact Typography for Outlook & PDF) -->
+              <!-- Capturable Clean Report Container (Compact Typography for Outlook & PDF) -->
               <div id="eod-outlook-export-card" class="bg-white border border-slate-300 p-4 rounded-lg text-slate-900 space-y-3" style="font-family: Arial, Helvetica, sans-serif;">
                 <div>
                   <div style="font-weight: 700; font-size: 11px; color: #0f172a; margin-bottom: 4px;">Tasks Summary:</div>
@@ -1113,7 +1020,6 @@
         <button onclick="closeTeamAccessModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <!-- Live Team Presence Section -->
       <div class="p-3.5 rounded-xl bg-everwell-cream border border-everwell-border space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-everwell-sage flex items-center gap-1.5">
@@ -1359,151 +1265,6 @@
         badge: "Focus Area 4 • Australia",
         title: "Australia Morning Time-Zone Advantage (AEST Overlap)",
         summary: "Leverage Dr. Fraley's afternoon/evening schedule (5:00 PM–8:00 PM EST) to deliver live morning workshops (9:00 AM–12:00 PM AEST) in Sydney, Melbourne, Brisbane/Gold Coast, and Perth."
-      }
-    ];
-
-    const INITIAL_SAMPLE_LEADS = [
-      {
-        id: "lead-us-1",
-        name: "Sarah Jenkins, RN, OCN",
-        org: "Moffitt Cancer Survivorship Program",
-        region: "US",
-        state: "Florida",
-        city: "Tampa",
-        email: "s.jenkins@moffitt-example.org",
-        stage: "Discovery Call",
-        pillar: "Chemo Brain Recovery",
-        notes: "Interested in 1-page survivor referral sheet for post-treatment discharge packets.",
-        lastUpdatedBy: "Jowie Corrado",
-        updatedAt: new Date(Date.now() - 86400000).toISOString(),
-        archived: false
-      },
-      {
-        id: "lead-ca-1",
-        name: "Dr. Claire Tremblay",
-        org: "Toronto Integrative Survivorship & Brain Health Clinic",
-        region: "CA",
-        state: "Ontario",
-        city: "Toronto",
-        email: "c.tremblay@torontobrainhealth-example.ca",
-        stage: "Initial Outreach",
-        pillar: "Chemo Brain Recovery",
-        notes: "Sent Canada Health Hub intro email; following up with 1-page program overview.",
-        lastUpdatedBy: "Jowie Corrado",
-        updatedAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-        archived: false
-      },
-      {
-        id: "lead-ca-2",
-        name: "Marcus Chen",
-        org: "Pacific Northwest Caregiver & Wellbeing Alliance",
-        region: "CA",
-        state: "British Columbia",
-        city: "Vancouver",
-        email: "m.chen@pnwcaregivers-example.ca",
-        stage: "Follow-Up Sent",
-        pillar: "Dementia Caregiver Support",
-        notes: "Discussing Q2 working caregiver webinar series for Vancouver employers.",
-        lastUpdatedBy: "Dr. Lynn A. Fraley, PhD",
-        updatedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-        archived: false
-      },
-      {
-        id: "lead-uk-1",
-        name: "Charlotte Pendelton",
-        org: "Albion Financial Group UK",
-        region: "UK",
-        state: "England",
-        city: "London",
-        email: "c.pendelton@albiongroup-example.co.uk",
-        stage: "Discovery Call",
-        pillar: "Corporate HR Workshops",
-        notes: "Reviewing workplace carer retention workshop proposal for London HR team.",
-        lastUpdatedBy: "Dr. Lynn A. Fraley, PhD",
-        updatedAt: new Date(Date.now() - 43200000).toISOString(),
-        archived: false
-      },
-      {
-        id: "lead-au-1",
-        name: "Dr. Lachlan Reid",
-        org: "Harbourside Neuro & Oncology Rehab",
-        region: "AU",
-        state: "New South Wales",
-        city: "Sydney",
-        email: "l.reid@harboursiderehab-example.com.au",
-        stage: "Active Partner",
-        pillar: "Trauma & Brain Injury",
-        notes: "Confirmed live morning AEST workshop series for post-discharge patients.",
-        lastUpdatedBy: "Jowie Corrado",
-        updatedAt: new Date(Date.now() - 172800000).toISOString(),
-        archived: false
-      }
-    ];
-
-    const INITIAL_TARGET_CITIES = [
-      {
-        id: "city-tampa",
-        region: "United States",
-        state: "Florida",
-        city: "Tampa",
-        lat: 27.9506,
-        lng: -82.4572,
-        status: "Under Campaign",
-        focus: "Oncology survivorship centers & retiree caregiver networks",
-        lastUpdatedBy: "Jowie Corrado",
-        comments: [
-          { id: "c1", author: "Jowie Corrado", text: "Outreach underway with Tampa survivorship nurse navigators.", time: "Dec 1, 2026 • 10:15 AM" }
-        ]
-      },
-      {
-        id: "city-toronto",
-        region: "Canada",
-        state: "Ontario",
-        city: "Toronto",
-        lat: 43.6532,
-        lng: -79.3832,
-        status: "In Progress",
-        focus: "Academic cancer survivorship & corporate HR wellbeing leaders",
-        lastUpdatedBy: "Dr. Lynn A. Fraley, PhD",
-        comments: [
-          { id: "c2", author: "Dr. Lynn A. Fraley, PhD", text: "Prioritizing Toronto health organizations for Q1/Q2 workshops.", time: "Dec 1, 2026 • 02:30 PM" }
-        ]
-      },
-      {
-        id: "city-vancouver",
-        region: "Canada",
-        state: "British Columbia",
-        city: "Vancouver",
-        lat: 49.2827,
-        lng: -123.1207,
-        status: "Under Campaign",
-        focus: "BC Cancer survivorship & sandwich-generation caregiver groups",
-        lastUpdatedBy: "Jowie Corrado",
-        comments: []
-      },
-      {
-        id: "city-london",
-        region: "United Kingdom",
-        state: "England",
-        city: "London",
-        lat: 51.5072,
-        lng: -0.1276,
-        status: "In Progress",
-        focus: "Private Carer-Friendly employers & Harley Street clinics",
-        lastUpdatedBy: "Jowie Corrado",
-        comments: []
-      },
-      {
-        id: "city-sydney",
-        region: "Australia",
-        state: "New South Wales",
-        city: "Sydney",
-        lat: -33.8688,
-        lng: 151.2093,
-        status: "Completed",
-        focus: "Live AEST morning corporate & neuro-rehab workshops",
-        lastUpdatedBy: "Dr. Lynn A. Fraley, PhD",
-        comments: []
       }
     ];
 
@@ -1869,13 +1630,11 @@
         renderOnlinePresenceUI();
       }));
 
-      // Pure live read: NEVER re-inserts sample leads when empty
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_leads"), (snap) => {
         appState.leads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         refreshAllViews();
       }));
 
-      // Pure live read: NEVER re-inserts sample cities when empty
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_target_cities"), (snap) => {
         appState.targetCities = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (!appState.targetCities.some((c) => c.id === appState.selectedCityId)) {
@@ -1910,7 +1669,6 @@
 
       unsubscribers.push(onSnapshot(doc(fbDb, "everwell_eod_draft", "current"), (snap) => {
         if (!snap.exists()) return;
-        // Skip overwriting DOM while user is actively typing in EOD inputs/textareas
         const activeEl = document.activeElement;
         const isTypingInEod = activeEl && (
           activeEl.closest("#eod-task-blocks-container") ||
@@ -1926,10 +1684,10 @@
         if (typeof data.shiftDate === "string" && data.shiftDate && document.getElementById("eod-shift-date")) {
           document.getElementById("eod-shift-date").value = data.shiftDate;
         }
-        if (typeof data.shiftStart === "string" && document.getElementById("eod-shift-start")) {
+        if (typeof data.shiftStart === "string" && data.shiftStart && document.getElementById("eod-shift-start")) {
           document.getElementById("eod-shift-start").value = data.shiftStart;
         }
-        if (typeof data.shiftEnd === "string" && document.getElementById("eod-shift-end")) {
+        if (typeof data.shiftEnd === "string" && data.shiftEnd && document.getElementById("eod-shift-end")) {
           document.getElementById("eod-shift-end").value = data.shiftEnd;
         }
         if (typeof data.closingNote === "string" && document.getElementById("eod-closing-note")) {
@@ -3228,7 +2986,6 @@
                   class="font-bold text-xs text-everwell-charcoal bg-white px-2.5 py-1.5 rounded-lg border border-everwell-border flex-1" />
               </div>
 
-              <!-- 1-Click Timeframe Controls -->
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                 <input type="text" value="${escapeHtml(t.startTime)}" onchange="updateEodTaskField('${escapeHtml(t.id)}', 'startTime', this.value)"
                   placeholder="Start" class="w-20 px-2 py-1 rounded-lg border border-everwell-border bg-white text-center font-semibold" />
@@ -3352,76 +3109,6 @@
       const input = document.getElementById("eod-closing-note");
       if (input) input.value = msg;
       syncEodDraftToCloud();
-      renderEodOutlookPreview();
-    };
-
-    window.stampTaskTimeNow = function (taskId, field) {
-      const idx = appState.eodTasks.findIndex((t) => t.id === taskId);
-      if (idx < 0) return;
-      const nowStr = formatNowTime12h();
-      appState.eodTasks[idx][field] = nowStr;
-
-      if (field === "startTime" && idx === 0) {
-        document.getElementById("eod-shift-start").value = nowStr;
-      }
-      if (field === "endTime") {
-        document.getElementById("eod-shift-end").value = nowStr;
-        if (appState.eodTasks[idx + 1]) {
-          appState.eodTasks[idx + 1].startTime = nowStr;
-        }
-      }
-      renderEodTaskBlocks();
-      renderEodOutlookPreview();
-      showToast(`Stamped ${field === "startTime" ? "Start" : "End"}: ${nowStr}`);
-    };
-
-    window.addCustomEodTaskBlock = function () {
-      const last = appState.eodTasks[appState.eodTasks.length - 1];
-      const nextStart = last?.endTime || "5:00 PM";
-      appState.eodTasks.push({
-        id: "eod-t-" + Date.now(),
-        task: "Additional Initiative / Admin",
-        priorityTag: "Custom",
-        completed: "",
-        nextSteps: "",
-        startTime: nextStart,
-        endTime: nextStart
-      });
-      renderEodTaskBlocks();
-      renderEodOutlookPreview();
-    };
-
-    window.removeEodTaskBlock = function (taskId) {
-      appState.eodTasks = appState.eodTasks.filter((t) => t.id !== taskId);
-      renderEodTaskBlocks();
-      renderEodOutlookPreview();
-    };
-
-    window.resetEodTaskBlocks = function () {
-      appState.eodTasks = JSON.parse(JSON.stringify(INITIAL_EOD_TASK_BLOCKS));
-      renderEodTaskBlocks();
-      renderEodOutlookPreview();
-      showToast("Reset task blocks to shift defaults");
-    };
-
-    window.pullTodayPortalActivityIntoEod = function () {
-      const todayActions = appState.logs.slice(0, 6).map((l) => `• ${l.text}`).join("\n");
-      if (!todayActions) {
-        showToast("No recent portal actions found to import.", "terracotta");
-        return;
-      }
-      const outreachBlock = appState.eodTasks.find((t) => t.task.toLowerCase().includes("outreach")) || appState.eodTasks[0];
-      if (outreachBlock) {
-        outreachBlock.completed = `${outreachBlock.completed}\n\nPortal Activity Logged Today:\n${todayActions}`.trim();
-      }
-      renderEodTaskBlocks();
-      renderEodOutlookPreview();
-      showToast("Imported today's CRM & Map activity into EOD Report!");
-    };
-
-    window.setClosingPreset = function (msg) {
-      const input = document.getElementById("eod-closing-note");
-      if (input) input.value = msg;
       renderEodOutlookPreview();
     };
 
@@ -3794,7 +3481,6 @@
         return;
       }
       try {
-        // Temporarily expand card width & remove any height restrictions so long paragraphs never clip
         const prevMaxHeight = card.style.maxHeight;
         const prevOverflow = card.style.overflow;
         card.style.maxHeight = "none";
@@ -3829,7 +3515,6 @@
         if (renderedTotalH <= usableH) {
           pdf.addImage(imgData, "PNG", margin, margin, usableW, renderedTotalH);
         } else {
-          // Automatically paginate across multiple Letter pages so long reports never cut off
           let heightLeft = renderedTotalH;
           let positionY = margin;
           pdf.addImage(imgData, "PNG", margin, positionY, usableW, renderedTotalH);
@@ -4038,6 +3723,7 @@
         targetBlock[field] = current ? `${current}\n${item.text}` : item.text;
       }
 
+      syncEodDraftToCloud();
       renderEodTaskBlocks();
       renderEodOutlookPreview();
       showToast(`Sent to EOD Report (${item.done ? "Completed" : "Next Steps"} under ${targetBlock ? targetBlock.task : "Tasks"})!`);
