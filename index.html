@@ -83,7 +83,7 @@
       body * { visibility: hidden; }
       #eod-outlook-export-card, #eod-outlook-export-card * { visibility: visible; }
       #eod-outlook-export-card {
-        position: fixed;
+        position: absolute;
         left: 0;
         top: 0;
         width: 100%;
@@ -3684,17 +3684,32 @@
         return;
       }
       try {
-        const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+        const canvas = await html2canvas(card, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          scrollY: -window.scrollY,
+          height: card.scrollHeight,
+          windowHeight: card.scrollHeight
+        });
         const imgData = canvas.toDataURL("image/png");
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
         const pageWidth = pdf.internal.pageSize.getWidth();
-        const margin = 36;
-        const usableWidth = pageWidth - margin * 2;
-        const imgHeight = (canvas.height * usableWidth) / canvas.width;
-        pdf.addImage(imgData, "PNG", margin, margin, usableWidth, imgHeight);
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 32;
+        const maxW = pageWidth - margin * 2;
+        const maxH = pageHeight - margin * 2;
+
+        // Scale proportionally so the entire report (Tasks Summary + Daily + Weekly + Sign-Off) fits without clipping
+        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+        const renderW = canvas.width * ratio;
+        const renderH = canvas.height * ratio;
+        const offsetX = margin + (maxW - renderW) / 2;
+
+        pdf.addImage(imgData, "PNG", offsetX, margin, renderW, renderH);
         pdf.save(`Everwell_EOD_Report_${document.getElementById("eod-shift-date")?.value || "report"}.pdf`);
-        showToast("Saved EOD Report as PDF!");
+        showToast("Saved complete EOD Report as PDF!");
       } catch (err) {
         console.error("PDF export error:", err);
         window.print();
