@@ -114,9 +114,10 @@
           <span class="text-[10px] font-bold uppercase tracking-widest text-everwell-terracotta">Authorized Team Workspace</span>
           <h2 class="serif-heading text-xl font-bold text-everwell-charcoal">Everwell Partner Portal</h2>
         </div>
-        <button onclick="toggleSignInGate(false)" id="close-gate-preview-btn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" title="Return to Portal">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-everwell-sand text-everwell-sage text-[10px] font-bold">
+          <i data-lucide="lock" class="w-3 h-3"></i>
+          Locked
+        </span>
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
@@ -1434,7 +1435,12 @@
 
     window.toggleSignInGate = function (show) {
       const gate = document.getElementById("auth-gate-overlay");
-      if (gate) gate.classList.toggle("hidden", !show);
+      if (!gate) return;
+      const isCanvasSandbox = window.location.hostname.includes("googleusercontent") || window.location.protocol === "about:";
+      if (!show && !isCanvasSandbox && !appState.currentUserEmail) {
+        return;
+      }
+      gate.classList.toggle("hidden", !show);
     };
 
     window.toggleEmailAuthMode = function () {
@@ -1936,6 +1942,7 @@
     window.handleSignOutClick = async function () {
       await sendPresenceHeartbeat("offline");
       detachCloudListeners();
+      appState.currentUserEmail = "";
       if (fbAuth) {
         try { await signOut(fbAuth); } catch (_) {}
       }
