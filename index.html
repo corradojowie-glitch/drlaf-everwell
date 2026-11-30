@@ -1189,8 +1189,8 @@
     let cloudSyncActive = false;
     let emailAuthSignupMode = false;
     let unsubscribers = [];
-
-    // Unique per-browser-tab session ID so opening two browsers/tabs shows both online
+    let eodDraftSaveTimer = null;
+    let isLocalEodDirty = false;
     const BROWSER_SESSION_ID = (() => {
       try {
         let sid = sessionStorage.getItem("everwell_tab_session_id");
@@ -1658,6 +1658,14 @@
       return Boolean(fbDb);
     }
 
+    function scheduleEodDraftSync() {
+      isLocalEodDirty = true;
+      clearTimeout(eodDraftSaveTimer);
+      eodDraftSaveTimer = setTimeout(() => {
+        syncEodDraftToCloud();
+      }, 900);
+    }
+
     async function syncEodDraftToCloud() {
       if (!canWriteCloud()) return;
       try {
@@ -1670,6 +1678,7 @@
           closingValediction: document.getElementById("eod-closing-valediction")?.value || "",
           updatedAt: new Date().toISOString()
         }, { merge: true });
+        setTimeout(() => { isLocalEodDirty = false; }, 400);
       } catch (e) {
         console.error("EOD draft sync error:", e);
         showToast("Firestore write blocked—check Firestore Rules.", "terracotta");
@@ -1809,28 +1818,38 @@
       }));
 
       unsubscribers.push(onSnapshot(doc(fbDb, "everwell_eod_draft", "current"), (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          if (Array.isArray(data.eodTasks)) appState.eodTasks = data.eodTasks;
-          if (typeof data.shiftDate === "string" && data.shiftDate && document.getElementById("eod-shift-date")) {
-            document.getElementById("eod-shift-date").value = data.shiftDate;
-          }
-          if (typeof data.shiftStart === "string" && document.getElementById("eod-shift-start")) {
-            document.getElementById("eod-shift-start").value = data.shiftStart;
-          }
-          if (typeof data.shiftEnd === "string" && document.getElementById("eod-shift-end")) {
-            document.getElementById("eod-shift-end").value = data.shiftEnd;
-          }
-          if (typeof data.closingNote === "string" && document.getElementById("eod-closing-note")) {
-            document.getElementById("eod-closing-note").value = data.closingNote;
-          }
-          if (typeof data.closingValediction === "string" && document.getElementById("eod-closing-valediction")) {
-            document.getElementById("eod-closing-valediction").value = data.closingValediction;
-          }
-          renderEodTaskBlocks();
-          renderEodHistoryTables();
-          renderEodOutlookPreview();
+        if (!snap.exists()) return;
+        // Skip overwriting DOM while user is actively typing in EOD inputs/textareas
+        const activeEl = document.activeElement;
+        const isTypingInEod = activeEl && (
+          activeEl.closest("#eod-task-blocks-container") ||
+          activeEl.id === "eod-shift-start" ||
+          activeEl.id === "eod-shift-end" ||
+          activeEl.id === "eod-closing-note" ||
+          activeEl.id === "eod-closing-valediction"
+        );
+        if (isTypingInEod || isLocalEodDirty) return;
+
+        const data = snap.data();
+        if (Array.isArray(data.eodTasks)) appState.eodTasks = data.eodTasks;
+        if (typeof data.shiftDate === "string" && data.shiftDate && document.getElementById("eod-shift-date")) {
+          document.getElementById("eod-shift-date").value = data.shiftDate;
         }
+        if (typeof data.shiftStart === "string" && document.getElementById("eod-shift-start")) {
+          document.getElementById("eod-shift-start").value = data.shiftStart;
+        }
+        if (typeof data.shiftEnd === "string" && document.getElementById("eod-shift-end")) {
+          document.getElementById("eod-shift-end").value = data.shiftEnd;
+        }
+        if (typeof data.closingNote === "string" && document.getElementById("eod-closing-note")) {
+          document.getElementById("eod-closing-note").value = data.closingNote;
+        }
+        if (typeof data.closingValediction === "string" && document.getElementById("eod-closing-valediction")) {
+          document.getElementById("eod-closing-valediction").value = data.closingValediction;
+        }
+        renderEodTaskBlocks();
+        renderEodHistoryTables();
+        renderEodOutlookPreview();
       }));
 
       unsubscribers.push(onSnapshot(doc(fbDb, "everwell_planner_workspace", "jowie_planner"), (snap) => {
@@ -3165,7 +3184,7 @@
       if (field === "startTime" || field === "endTime") {
         renderEodTaskBlocks();
       }
-      syncEodDraftToCloud();
+      scheduleEodDraftSync();
       renderEodOutlookPreview();
     };
 
@@ -3568,9 +3587,9 @@
           const nextHtml = escapeHtml(t.nextSteps || "").replace(/\n/g, "<br />");
           return `
             <tr style="background-color: #f1f5f9;">
-              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; font-weight: 600;">${escapeHtml(t.task)}</td>
-              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; line-height: 1.4;">${compHtml}</td>
-              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; line-height: 1.4;">${nextHtml}</td>
+              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; font-weight: 600; word-break: break-word;">${escapeHtml(t.task)}</td>
+              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; line-height: 1.45; word-break: break-word; overflow-wrap: anywhere;">${compHtml}</td>
+              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; line-height: 1.45; word-break: break-word; overflow-wrap: anywhere;">${nextHtml}</td>
               <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: middle; text-align: center; white-space: nowrap;">${tf}</td>
             </tr>
           `;
@@ -3684,30 +3703,55 @@
         return;
       }
       try {
+        // Temporarily expand card width & remove any height restrictions so long paragraphs never clip
+        const prevMaxHeight = card.style.maxHeight;
+        const prevOverflow = card.style.overflow;
+        card.style.maxHeight = "none";
+        card.style.overflow = "visible";
+
         const canvas = await html2canvas(card, {
           scale: 2,
           backgroundColor: "#ffffff",
           useCORS: true,
-          scrollY: -window.scrollY,
+          scrollX: 0,
+          scrollY: 0,
+          width: card.scrollWidth,
           height: card.scrollHeight,
-          windowHeight: card.scrollHeight
+          windowWidth: Math.max(document.documentElement.clientWidth, card.scrollWidth + 80),
+          windowHeight: card.scrollHeight + 120
         });
+
+        card.style.maxHeight = prevMaxHeight;
+        card.style.overflow = prevOverflow;
+
         const imgData = canvas.toDataURL("image/png");
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
-        const margin = 32;
-        const maxW = pageWidth - margin * 2;
-        const maxH = pageHeight - margin * 2;
+        const margin = 28;
+        const usableW = pageWidth - margin * 2;
+        const usableH = pageHeight - margin * 2;
 
-        // Scale proportionally so the entire report (Tasks Summary + Daily + Weekly + Sign-Off) fits without clipping
-        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
-        const renderW = canvas.width * ratio;
-        const renderH = canvas.height * ratio;
-        const offsetX = margin + (maxW - renderW) / 2;
+        const renderedTotalH = (canvas.height * usableW) / canvas.width;
 
-        pdf.addImage(imgData, "PNG", offsetX, margin, renderW, renderH);
+        if (renderedTotalH <= usableH) {
+          pdf.addImage(imgData, "PNG", margin, margin, usableW, renderedTotalH);
+        } else {
+          // Automatically paginate across multiple Letter pages so long reports never cut off
+          let heightLeft = renderedTotalH;
+          let positionY = margin;
+          pdf.addImage(imgData, "PNG", margin, positionY, usableW, renderedTotalH);
+          heightLeft -= usableH;
+
+          while (heightLeft > 0) {
+            positionY = heightLeft - renderedTotalH + margin;
+            pdf.addPage();
+            pdf.addImage(imgData, "PNG", margin, positionY, usableW, renderedTotalH);
+            heightLeft -= usableH;
+          }
+        }
+
         pdf.save(`Everwell_EOD_Report_${document.getElementById("eod-shift-date")?.value || "report"}.pdf`);
         showToast("Saved complete EOD Report as PDF!");
       } catch (err) {
