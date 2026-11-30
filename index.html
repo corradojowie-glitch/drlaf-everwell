@@ -1122,10 +1122,15 @@
           <span>1. Clear Today's Task Form Only</span>
           <span class="text-[10px] text-slate-500">Keeps logged shift history</span>
         </button>
+        <button type="button" onclick="executeClearEodTracker('timesheet')"
+          class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold text-left flex items-center justify-between transition">
+          <span>2. Clear Task Form + Daily &amp; Weekly Timesheet</span>
+          <span class="text-[10px] text-amber-100">Keeps Eisenhower Matrix</span>
+        </button>
         <button type="button" onclick="executeClearEodTracker('everything')"
           class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold text-left flex items-center justify-between transition">
-          <span>2. Clear Entire Timesheet &amp; Report</span>
-          <span class="text-[10px] text-rose-100">Wipes Daily &amp; Weekly logs</span>
+          <span>3. Clear EVERYTHING (Tasks + Timesheet + Planner)</span>
+          <span class="text-[10px] text-rose-100">Complete fresh slate in cloud</span>
         </button>
       </div>
       <div class="flex justify-end pt-2 border-t border-everwell-border">
@@ -1650,7 +1655,25 @@
     }
 
     function canWriteCloud() {
-      return Boolean(fbDb && (cloudSyncActive || (fbAuth && fbAuth.currentUser)));
+      return Boolean(fbDb);
+    }
+
+    async function syncEodDraftToCloud() {
+      if (!canWriteCloud()) return;
+      try {
+        await setDoc(doc(fbDb, "everwell_eod_draft", "current"), {
+          eodTasks: appState.eodTasks,
+          shiftDate: document.getElementById("eod-shift-date")?.value || "",
+          shiftStart: document.getElementById("eod-shift-start")?.value || "",
+          shiftEnd: document.getElementById("eod-shift-end")?.value || "",
+          closingNote: document.getElementById("eod-closing-note")?.value || "",
+          closingValediction: document.getElementById("eod-closing-valediction")?.value || "",
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (e) {
+        console.error("EOD draft sync error:", e);
+        showToast("Firestore write blocked—check Firestore Rules.", "terracotta");
+      }
     }
 
     async function syncLeadToCloud(leadObj) {
@@ -1783,6 +1806,31 @@
         appState.dailyShifts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderEodHistoryTables();
         renderEodOutlookPreview();
+      }));
+
+      unsubscribers.push(onSnapshot(doc(fbDb, "everwell_eod_draft", "current"), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.eodTasks)) appState.eodTasks = data.eodTasks;
+          if (typeof data.shiftDate === "string" && data.shiftDate && document.getElementById("eod-shift-date")) {
+            document.getElementById("eod-shift-date").value = data.shiftDate;
+          }
+          if (typeof data.shiftStart === "string" && document.getElementById("eod-shift-start")) {
+            document.getElementById("eod-shift-start").value = data.shiftStart;
+          }
+          if (typeof data.shiftEnd === "string" && document.getElementById("eod-shift-end")) {
+            document.getElementById("eod-shift-end").value = data.shiftEnd;
+          }
+          if (typeof data.closingNote === "string" && document.getElementById("eod-closing-note")) {
+            document.getElementById("eod-closing-note").value = data.closingNote;
+          }
+          if (typeof data.closingValediction === "string" && document.getElementById("eod-closing-valediction")) {
+            document.getElementById("eod-closing-valediction").value = data.closingValediction;
+          }
+          renderEodTaskBlocks();
+          renderEodHistoryTables();
+          renderEodOutlookPreview();
+        }
       }));
 
       unsubscribers.push(onSnapshot(doc(fbDb, "everwell_planner_workspace", "jowie_planner"), (snap) => {
@@ -3041,6 +3089,7 @@
       } else {
         document.getElementById("eod-shift-end").value = nowStr;
       }
+      syncEodDraftToCloud();
       renderEodOutlookPreview();
       showToast(`Stamped shift ${which} time: ${nowStr}`);
     };
@@ -3048,6 +3097,7 @@
     window.applyShiftPreset = function (startStr, endStr) {
       document.getElementById("eod-shift-start").value = startStr;
       document.getElementById("eod-shift-end").value = endStr;
+      syncEodDraftToCloud();
       renderEodOutlookPreview();
       showToast(`Applied shift preset (${startStr} – ${endStr})`);
     };
@@ -3115,6 +3165,83 @@
       if (field === "startTime" || field === "endTime") {
         renderEodTaskBlocks();
       }
+      syncEodDraftToCloud();
+      renderEodOutlookPreview();
+    };
+
+    window.stampTaskTimeNow = function (taskId, field) {
+      const idx = appState.eodTasks.findIndex((t) => t.id === taskId);
+      if (idx < 0) return;
+      const nowStr = formatNowTime12h();
+      appState.eodTasks[idx][field] = nowStr;
+
+      if (field === "startTime" && idx === 0) {
+        document.getElementById("eod-shift-start").value = nowStr;
+      }
+      if (field === "endTime") {
+        document.getElementById("eod-shift-end").value = nowStr;
+        if (appState.eodTasks[idx + 1]) {
+          appState.eodTasks[idx + 1].startTime = nowStr;
+        }
+      }
+      syncEodDraftToCloud();
+      renderEodTaskBlocks();
+      renderEodOutlookPreview();
+      showToast(`Stamped ${field === "startTime" ? "Start" : "End"}: ${nowStr}`);
+    };
+
+    window.addCustomEodTaskBlock = function () {
+      const last = appState.eodTasks[appState.eodTasks.length - 1];
+      const nextStart = last?.endTime || "5:00 PM";
+      appState.eodTasks.push({
+        id: "eod-t-" + Date.now(),
+        task: "Additional Initiative / Admin",
+        priorityTag: "Custom",
+        completed: "",
+        nextSteps: "",
+        startTime: nextStart,
+        endTime: nextStart
+      });
+      syncEodDraftToCloud();
+      renderEodTaskBlocks();
+      renderEodOutlookPreview();
+    };
+
+    window.removeEodTaskBlock = function (taskId) {
+      appState.eodTasks = appState.eodTasks.filter((t) => t.id !== taskId);
+      syncEodDraftToCloud();
+      renderEodTaskBlocks();
+      renderEodOutlookPreview();
+    };
+
+    window.resetEodTaskBlocks = function () {
+      appState.eodTasks = JSON.parse(JSON.stringify(INITIAL_EOD_TASK_BLOCKS));
+      syncEodDraftToCloud();
+      renderEodTaskBlocks();
+      renderEodOutlookPreview();
+      showToast("Reset task blocks to shift defaults");
+    };
+
+    window.pullTodayPortalActivityIntoEod = function () {
+      const todayActions = appState.logs.slice(0, 6).map((l) => `• ${l.text}`).join("\n");
+      if (!todayActions) {
+        showToast("No recent portal actions found to import.", "terracotta");
+        return;
+      }
+      const outreachBlock = appState.eodTasks.find((t) => t.task.toLowerCase().includes("outreach")) || appState.eodTasks[0];
+      if (outreachBlock) {
+        outreachBlock.completed = `${outreachBlock.completed}\n\nPortal Activity Logged Today:\n${todayActions}`.trim();
+      }
+      syncEodDraftToCloud();
+      renderEodTaskBlocks();
+      renderEodOutlookPreview();
+      showToast("Imported today's CRM & Map activity into EOD Report!");
+    };
+
+    window.setClosingPreset = function (msg) {
+      const input = document.getElementById("eod-closing-note");
+      if (input) input.value = msg;
+      syncEodDraftToCloud();
       renderEodOutlookPreview();
     };
 
@@ -3263,16 +3390,34 @@
         endTime: ""
       }));
 
-      if (scope === "everything") {
+      const startEl = document.getElementById("eod-shift-start");
+      const endEl = document.getElementById("eod-shift-end");
+      if (startEl) startEl.value = "";
+      if (endEl) endEl.value = "";
+
+      await syncEodDraftToCloud();
+
+      if (scope === "timesheet" || scope === "everything") {
         const idsToDelete = appState.dailyShifts.map((s) => s.id);
         appState.dailyShifts = [];
         for (const id of idsToDelete) {
           await deleteShiftFromCloud(id);
         }
-        addActivityLog("Cleared all Daily & Weekly Shift Tracker logs for a fresh start.", appState.activeActor);
-        showToast("Cleared entire Daily & Weekly Shift Tracker!", "terracotta");
+      }
+
+      if (scope === "everything") {
+        appState.eisenhowerItems = [];
+        appState.brainDumpItems = [];
+        await syncPlannerToCloud();
+        renderEisenhowerMatrix();
+        renderBrainDumpList();
+        addActivityLog("Cleared all EOD tasks, Daily/Weekly shift logs, and Productivity Planner.", appState.activeActor);
+        showToast("Cleared everything (Tasks + Timesheet + Planner)!", "terracotta");
+      } else if (scope === "timesheet") {
+        addActivityLog("Cleared EOD task form and Daily/Weekly shift logs.", appState.activeActor);
+        showToast("Cleared Task Form + Daily & Weekly Timesheet!", "terracotta");
       } else {
-        showToast("Cleared today's task inputs!");
+        showToast("Cleared today's task form & saved to cloud!");
       }
 
       closeClearEodTrackerModal();
