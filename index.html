@@ -50,12 +50,7 @@
     /* Base & Fallback Styles (guarantees visual styling even if external CDN is delayed) */
     *, *::before, *::after { box-sizing: border-box; }
     html {
-      font-size: 14.5px;
-    }
-    @media (min-width: 1280px) {
-      html {
-        font-size: 14px;
-      }
+      font-size: 16px;
     }
     body {
       margin: 0;
@@ -165,7 +160,7 @@
   <!-- TOP NAVIGATION HEADER -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-30 bg-everwell-sage text-white border-b border-everwell-sageHover shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
       <!-- Clean Typography-Only Header Stack -->
       <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -227,7 +222,7 @@
 
     <!-- Primary Module Tabs (6 Pages in Requested Sequence) -->
     <nav class="bg-everwell-sageHover border-t border-white/10">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button onclick="switchMainTab('dashboard')" id="nav-tab-dashboard" data-page-key="dashboard"
           class="main-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-everwell-cream text-everwell-sage whitespace-nowrap transition">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
@@ -268,7 +263,7 @@
   <!-- ===================================================================== -->
   <!-- MAIN CONTENT WORKSPACE -->
   <!-- ===================================================================== -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
     <!-- TAB 1: EXECUTIVE OVERVIEW -->
     <section id="tab-dashboard" class="space-y-6">
       <div class="bg-white border border-everwell-border rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-2xs">
@@ -847,24 +842,24 @@
   <!-- ===================================================================== -->
   <!-- FOOTER (TEXT ONLY — NO LOGO) -->
   <!-- ===================================================================== -->
-  <footer class="bg-everwell-sand/70 border-t border-everwell-border mt-auto py-3.5 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
-      <div>
-                  <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 6px;">Tasks Summary:</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 11px; border: 1px solid #1e293b;">
+              <!-- Capturable Clean Report Container (Refined Compact Typography for Outlook & PDF) -->
+              <div id="eod-outlook-export-card" class="bg-white border border-slate-300 p-4 rounded-lg text-slate-900 space-y-3" style="font-family: Arial, Helvetica, sans-serif;">
+                <div>
+                  <div style="font-weight: 700; font-size: 11px; color: #0f172a; margin-bottom: 4px;">Tasks Summary:</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 9px; border: 1px solid #1e293b;">
                     <thead>
                       <tr style="background-color: #13383a; color: #ffffff;">
-                        <th style="border: 1px solid #1e293b; padding: 6px 8px; text-align: center; width: 22%;">Task</th>
-                        <th style="border: 1px solid #1e293b; padding: 6px 8px; text-align: center; width: 34%;">Completed</th>
-                        <th style="border: 1px solid #1e293b; padding: 6px 8px; text-align: center; width: 26%;">Next Steps</th>
-                        <th style="border: 1px solid #1e293b; padding: 6px 8px; text-align: center; width: 18%;">Timeframe</th>
+                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center; width: 22%;">Task</th>
+                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center; width: 35%;">Completed</th>
+                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center; width: 26%;">Next Steps</th>
+                        <th style="border: 1px solid #1e293b; padding: 4px 6px; text-align: center; width: 17%;">Timeframe</th>
                       </tr>
                     </thead>
                     <tbody id="eod-preview-tasks-tbody"></tbody>
                     <tfoot>
                       <tr>
-                        <td colspan="3" style="border: 1px solid #1e293b; padding: 8px; background-color: #f8fafc;"></td>
-                        <td style="border: 1px solid #1e293b; padding: 8px; text-align: center; background-color: #e2e8f0; font-weight: 700;">
+                        <td colspan="3" style="border: 1px solid #1e293b; padding: 5px 6px; background-color: #f8fafc;"></td>
+                        <td style="border: 1px solid #1e293b; padding: 5px 6px; text-align: center; background-color: #e2e8f0; font-weight: 700; font-size: 9px;">
                           Total Worked Hours:<br />
                           <span id="eod-preview-total-hours-cell" style="font-weight: 600;">8 hours</span>
                         </td>
@@ -874,16 +869,16 @@
                 </div>
 
                 <div>
-                  <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 2px;">Total Hours Worked:</div>
-                  <div id="eod-preview-daily-label" style="font-style: italic; font-size: 12px; color: #1e293b; margin-bottom: 4px;">Daily (12/01/2026)</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 11px; border: 1px solid #1e293b;">
+                  <div style="font-weight: 700; font-size: 11px; color: #0f172a; margin-bottom: 2px;">Total Hours Worked:</div>
+                  <div id="eod-preview-daily-label" style="font-style: italic; font-size: 9.5px; color: #1e293b; margin-bottom: 3px;">Daily (12/01/2026)</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 9px; border: 1px solid #1e293b;">
                     <thead>
                       <tr style="background-color: #13383a; color: #ffffff;">
-                        <th style="border: 1px solid #1e293b; padding: 5px 6px; text-align: center;">Date</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 6px; text-align: center;">Day</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 6px; text-align: center;">Start Time</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 6px; text-align: center;">End Time</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 6px; text-align: center;">Total Worked Hours</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 5px; text-align: center;">Date</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 5px; text-align: center;">Day</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 5px; text-align: center;">Start Time</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 5px; text-align: center;">End Time</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 5px; text-align: center;">Total Worked Hours</th>
                       </tr>
                     </thead>
                     <tbody id="eod-preview-daily-tbody"></tbody>
@@ -891,26 +886,26 @@
                 </div>
 
                 <div>
-                  <div id="eod-preview-weekly-label" style="font-style: italic; font-size: 12px; color: #1e293b; margin-bottom: 4px;">Weekly (12/01/2026)</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 10.5px; border: 1px solid #1e293b;">
+                  <div id="eod-preview-weekly-label" style="font-style: italic; font-size: 9.5px; color: #1e293b; margin-bottom: 3px;">Weekly (12/01/2026)</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 8.5px; border: 1px solid #1e293b;">
                     <thead>
                       <tr style="background-color: #13383a; color: #ffffff;">
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Week</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Sun</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Mon</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Tue</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Wed</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Thu</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Fri</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Sat</th>
-                        <th style="border: 1px solid #1e293b; padding: 5px 4px; text-align: center;">Total</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Week</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Sun</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Mon</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Tue</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Wed</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Thu</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Fri</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Sat</th>
+                        <th style="border: 1px solid #1e293b; padding: 3.5px 3px; text-align: center;">Total</th>
                       </tr>
                     </thead>
                     <tbody id="eod-preview-weekly-tbody"></tbody>
                   </table>
                 </div>
 
-                <div id="eod-preview-signoff-block" style="margin-top: 22px; font-size: 12.5px; line-height: 1.5; color: #111827;"></div>
+                <div id="eod-preview-signoff-block" style="margin-top: 12px; font-size: 9.5px; line-height: 1.45; color: #111827;"></div>
               </div>
             </div>
           </div>
@@ -3683,10 +3678,10 @@
           const nextHtml = escapeHtml(t.nextSteps || "").replace(/\n/g, "<br />");
           return `
             <tr style="background-color: #f1f5f9;">
-              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; font-weight: 600; word-break: break-word;">${escapeHtml(t.task)}</td>
-              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; line-height: 1.45; word-break: break-word; overflow-wrap: anywhere;">${compHtml}</td>
-              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: top; line-height: 1.45; word-break: break-word; overflow-wrap: anywhere;">${nextHtml}</td>
-              <td style="border: 1px solid #1e293b; padding: 7px 8px; vertical-align: middle; text-align: center; white-space: nowrap;">${tf}</td>
+              <td style="border: 1px solid #1e293b; padding: 5px 6px; vertical-align: top; font-weight: 600; word-break: break-word;">${escapeHtml(t.task)}</td>
+              <td style="border: 1px solid #1e293b; padding: 5px 6px; vertical-align: top; line-height: 1.4; word-break: break-word; overflow-wrap: anywhere;">${compHtml}</td>
+              <td style="border: 1px solid #1e293b; padding: 5px 6px; vertical-align: top; line-height: 1.4; word-break: break-word; overflow-wrap: anywhere;">${nextHtml}</td>
+              <td style="border: 1px solid #1e293b; padding: 5px 6px; vertical-align: middle; text-align: center; white-space: nowrap;">${tf}</td>
             </tr>
           `;
         }).join("");
@@ -3704,11 +3699,11 @@
       if (dailyTbody) {
         dailyTbody.innerHTML = `
           <tr style="background-color: #f1f5f9;">
-            <td style="border: 1px solid #1e293b; padding: 6px; text-align: center;">${escapeHtml(meta.shortDate)}</td>
-            <td style="border: 1px solid #1e293b; padding: 6px; text-align: center;">${escapeHtml(meta.dayName)}</td>
-            <td style="border: 1px solid #1e293b; padding: 6px; text-align: center;">${escapeHtml(startTime)}</td>
-            <td style="border: 1px solid #1e293b; padding: 6px; text-align: center;">${escapeHtml(endTime)}</td>
-            <td style="border: 1px solid #1e293b; padding: 6px; text-align: center; font-weight: 700;">${formatMinutesToHrMin(shiftMins)}</td>
+            <td style="border: 1px solid #1e293b; padding: 4.5px; text-align: center;">${escapeHtml(meta.shortDate)}</td>
+            <td style="border: 1px solid #1e293b; padding: 4.5px; text-align: center;">${escapeHtml(meta.dayName)}</td>
+            <td style="border: 1px solid #1e293b; padding: 4.5px; text-align: center;">${escapeHtml(startTime)}</td>
+            <td style="border: 1px solid #1e293b; padding: 4.5px; text-align: center;">${escapeHtml(endTime)}</td>
+            <td style="border: 1px solid #1e293b; padding: 4.5px; text-align: center; font-weight: 700;">${formatMinutesToHrMin(shiftMins)}</td>
           </tr>
         `;
       }
@@ -3728,9 +3723,9 @@
       if (weeklyTbody && activeWeekRow) {
         weeklyTbody.innerHTML = `
           <tr style="background-color: #ffffff;">
-            <td style="border: 1px solid #1e293b; padding: 6px 4px; text-align: center; background-color: #13383a; color: #ffffff; font-weight: 700;">${escapeHtml(activeWeekRow.weekLabel)}</td>
-            ${activeWeekRow.days.map((d) => `<td style="border: 1px solid #1e293b; padding: 6px 4px; text-align: center;">${d > 0 ? d : ""}</td>`).join("")}
-            <td style="border: 1px solid #1e293b; padding: 6px 4px; text-align: center; font-weight: 700;">${activeWeekRow.totalHours}</td>
+            <td style="border: 1px solid #1e293b; padding: 4.5px 3px; text-align: center; background-color: #13383a; color: #ffffff; font-weight: 700;">${escapeHtml(activeWeekRow.weekLabel)}</td>
+            ${activeWeekRow.days.map((d) => `<td style="border: 1px solid #1e293b; padding: 4.5px 3px; text-align: center;">${d > 0 ? d : ""}</td>`).join("")}
+            <td style="border: 1px solid #1e293b; padding: 4.5px 3px; text-align: center; font-weight: 700;">${activeWeekRow.totalHours}</td>
           </tr>
         `;
       }
