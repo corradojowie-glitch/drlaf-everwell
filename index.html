@@ -1185,6 +1185,20 @@
     let emailAuthSignupMode = false;
     let unsubscribers = [];
 
+    // Unique per-browser-tab session ID so opening two browsers/tabs shows both online
+    const BROWSER_SESSION_ID = (() => {
+      try {
+        let sid = sessionStorage.getItem("everwell_tab_session_id");
+        if (!sid) {
+          sid = "sess_" + Math.random().toString(36).slice(2, 10);
+          sessionStorage.setItem("everwell_tab_session_id", sid);
+        }
+        return sid;
+      } catch (_) {
+        return "sess_" + Math.random().toString(36).slice(2, 10);
+      }
+    })();
+
     try {
       fbApp = initializeApp(firebaseConfig);
       fbAuth = getAuth(fbApp);
@@ -1734,8 +1748,15 @@
 
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_leads"), async (snap) => {
         if (snap.empty) {
-          for (const sample of INITIAL_SAMPLE_LEADS) {
-            await setDoc(doc(fbDb, "everwell_leads", sample.id), sample);
+          const seedSnap = await getDoc(doc(fbDb, "everwell_meta", "seed_state"));
+          if (!seedSnap.exists() || !seedSnap.data().leadsSeeded) {
+            await setDoc(doc(fbDb, "everwell_meta", "seed_state"), { leadsSeeded: true }, { merge: true });
+            for (const sample of INITIAL_SAMPLE_LEADS) {
+              await setDoc(doc(fbDb, "everwell_leads", sample.id), sample);
+            }
+          } else {
+            appState.leads = [];
+            refreshAllViews();
           }
           return;
         }
@@ -1745,8 +1766,19 @@
 
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_target_cities"), async (snap) => {
         if (snap.empty) {
-          for (const c of INITIAL_TARGET_CITIES) {
-            await setDoc(doc(fbDb, "everwell_target_cities", c.id), c);
+          const seedSnap = await getDoc(doc(fbDb, "everwell_meta", "seed_state"));
+          if (!seedSnap.exists() || !seedSnap.data().citiesSeeded) {
+            await setDoc(doc(fbDb, "everwell_meta", "seed_state"), { citiesSeeded: true }, { merge: true });
+            for (const c of INITIAL_TARGET_CITIES) {
+              await setDoc(doc(fbDb, "everwell_target_cities", c.id), c);
+            }
+          } else {
+            appState.targetCities = [];
+            renderSelectedCityDetail();
+            renderTargetCitiesDirectory();
+            initOrRefreshLeafletMap();
+            const mapBadge = document.getElementById("nav-badge-map");
+            if (mapBadge) mapBadge.textContent = "0";
           }
           return;
         }
@@ -3814,14 +3846,15 @@
 
     function getPresenceDocId() {
       const email = (appState.currentUserEmail || "").toLowerCase().trim();
-      if (email) return email;
-      return "actor_" + (appState.activeActor || "Jowie Corrado").toLowerCase().replace(/[^a-z0-9]/g, "_");
+      const base = email || ("actor_" + (appState.activeActor || "Jowie Corrado").toLowerCase().replace(/[^a-z0-9]/g, "_"));
+      return `${base}__${BROWSER_SESSION_ID}`;
     }
 
     async function sendPresenceHeartbeat(status = "online") {
       const id = getPresenceDocId();
       const record = {
         id,
+        sessionId: BROWSER_SESSION_ID,
         name: appState.activeActor || "Jowie Corrado",
         email: appState.currentUserEmail || "",
         status,
@@ -3843,24 +3876,25 @@
     function getOnlineUsersList() {
       const now = Date.now();
       const online = [];
-      const seenKeys = new Set();
+      const seenSessions = new Set();
 
       Object.values(appState.presenceMap).forEach((p) => {
         if (!p || p.status === "offline") return;
         const lastMs = p.lastSeen ? new Date(p.lastSeen).getTime() : 0;
         if (now - lastMs <= 90000) {
-          const key = (p.email || p.name || p.id).toLowerCase();
-          if (!seenKeys.has(key)) {
-            seenKeys.add(key);
+          const sessionKey = p.id || p.sessionId;
+          if (!seenSessions.has(sessionKey)) {
+            seenSessions.add(sessionKey);
             online.push(p);
           }
         }
       });
 
-      const selfKey = (appState.currentUserEmail || appState.activeActor || "Jowie Corrado").toLowerCase();
-      if (!seenKeys.has(selfKey)) {
+      const selfId = getPresenceDocId();
+      if (!seenSessions.has(selfId)) {
         online.unshift({
-          id: getPresenceDocId(),
+          id: selfId,
+          sessionId: BROWSER_SESSION_ID,
           name: appState.activeActor || "Jowie Corrado",
           email: appState.currentUserEmail || "",
           status: "online",
@@ -3900,35 +3934,43 @@
       const listEl = document.getElementById("live-presence-list");
       if (!listEl) return;
 
-      const onlineByEmail = new Map();
-      const onlineByName = new Map();
       const adminSuffixRegex = /\s*\(Admin\)\s*/i;
-      onlineUsers.forEach((u) => {
-        if (u.email) onlineByEmail.set(u.email.toLowerCase(), u);
-        if (u.name) onlineByName.set(u.name.replace(adminSuffixRegex, "").trim().toLowerCase(), u);
-      });
-
       const rows = [];
-      const accounted = new Set();
+      const accountedSessions = new Set();
 
       appState.authorizedUsers.forEach((member) => {
         const cleanName = (member.name || "").replace(adminSuffixRegex, "").trim();
         const emailLower = (member.email || "").toLowerCase();
-        const match = (emailLower && onlineByEmail.get(emailLower)) || onlineByName.get(cleanName.toLowerCase());
-        if (match) accounted.add((match.email || match.name).toLowerCase());
+        const matchingSessions = onlineUsers.filter((u) =>
+          (emailLower && (u.email || "").toLowerCase() === emailLower) ||
+          ((u.name || "").replace(adminSuffixRegex, "").trim().toLowerCase() === cleanName.toLowerCase())
+        );
 
-        rows.push({
-          name: cleanName || member.email,
-          email: member.email,
-          isOnline: Boolean(match),
-          activeTab: match ? match.activeTab : "",
-          lastSeen: match ? match.lastSeen : ""
-        });
+        if (matchingSessions.length > 0) {
+          matchingSessions.forEach((sess, idx) => {
+            accountedSessions.add(sess.id);
+            const sessionLabel = matchingSessions.length > 1 ? ` (Browser ${idx + 1})` : "";
+            rows.push({
+              name: (cleanName || member.email) + sessionLabel,
+              email: member.email,
+              isOnline: true,
+              activeTab: sess.activeTab,
+              lastSeen: sess.lastSeen
+            });
+          });
+        } else {
+          rows.push({
+            name: cleanName || member.email,
+            email: member.email,
+            isOnline: false,
+            activeTab: "",
+            lastSeen: ""
+          });
+        }
       });
 
       onlineUsers.forEach((u) => {
-        const key = (u.email || u.name).toLowerCase();
-        if (!accounted.has(key)) {
+        if (!accountedSessions.has(u.id)) {
           rows.push({
             name: u.name,
             email: u.email,
@@ -4092,8 +4134,8 @@
         sendPresenceHeartbeat("offline");
       });
 
-      const isEmbeddedPreview = window.location.hostname.includes("googleusercontent") || window.location.protocol === "about:" || window.self !== window.top;
-      if (isEmbeddedPreview) {
+      const isCanvasSandbox = window.location.hostname.includes("googleusercontent") || window.location.protocol === "about:";
+      if (isCanvasSandbox) {
         toggleSignInGate(false);
         setCloudStatusBadge(false, "Local Preview Mode");
       } else {
