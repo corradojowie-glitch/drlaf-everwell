@@ -1477,9 +1477,9 @@
       activeActor: "Jowie Corrado",
       crmRegion: "ALL",
       crmViewMode: "cards",
-      leads: [...INITIAL_SAMPLE_LEADS],
-      targetCities: [...INITIAL_TARGET_CITIES],
-      selectedCityId: "city-toronto",
+      leads: [],
+      targetCities: [],
+      selectedCityId: "",
       scriptTemplates: JSON.parse(JSON.stringify(DEFAULT_SCRIPT_TEMPLATES)),
       playbookNotes: {},
       openChapterId: "ch2",
@@ -1491,18 +1491,10 @@
       eodPageMode: "eod",
       eodTasks: JSON.parse(JSON.stringify(INITIAL_EOD_TASK_BLOCKS)),
       dailyShifts: [],
-      eisenhowerItems: [
-        { id: "em-1", quadrant: "q1", text: "Follow up with priority oncology & caregiver referral leads", category: "Partner & Outreach Strategy", done: false },
-        { id: "em-2", quadrant: "q2", text: "Prepare next week's social media batch & caregiver funnel copy", category: "Social Media Management", done: false },
-        { id: "em-3", quadrant: "q3", text: "Update portal CRM statuses & verify contact emails", category: "Lead Generation Funnel", done: false },
-        { id: "em-4", quadrant: "q4", text: "Review low-priority formatting tweaks", category: "Website Management", done: false }
-      ],
-      brainDumpItems: [
-        { id: "bd-1", text: "Draft a 1-page Canadian employer caregiver retention summary for Toronto & Vancouver outreach", time: "Today" }
-      ],
+      eisenhowerItems: [],
+      brainDumpItems: [],
       logs: [
-        { actor: "Jowie Corrado", text: "Initialized Everwell Multi-Region Portal (US, Canada, UK & Australia).", time: "Today at 09:00 AM" },
-        { actor: "Dr. Lynn A. Fraley, PhD", text: "Approved updated Canada health hub outreach strategy and templates.", time: "Today at 09:20 AM" }
+        { actor: "Jowie Corrado", text: "Connected to Everwell Multi-Region Portal.", time: "Just now" }
       ],
       authorizedUsers: [
         {
@@ -1657,48 +1649,52 @@
         : "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30";
     }
 
+    function canWriteCloud() {
+      return Boolean(fbDb && (cloudSyncActive || (fbAuth && fbAuth.currentUser)));
+    }
+
     async function syncLeadToCloud(leadObj) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await setDoc(doc(fbDb, "everwell_leads", leadObj.id), leadObj, { merge: true }); } catch (e) { console.error(e); }
     }
 
     async function deleteLeadFromCloud(leadId) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await deleteDoc(doc(fbDb, "everwell_leads", leadId)); } catch (e) { console.error(e); }
     }
 
     async function syncCityToCloud(cityObj) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await setDoc(doc(fbDb, "everwell_target_cities", cityObj.id), cityObj, { merge: true }); } catch (e) { console.error(e); }
     }
 
     async function deleteCityFromCloud(cityId) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await deleteDoc(doc(fbDb, "everwell_target_cities", cityId)); } catch (e) { console.error(e); }
     }
 
     async function syncTemplateToCloud(key, tmplObj) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await setDoc(doc(fbDb, "everwell_script_templates", key), tmplObj, { merge: true }); } catch (e) { console.error(e); }
     }
 
     async function syncChapterNoteToCloud(chId, noteText) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await setDoc(doc(fbDb, "everwell_playbook_notes", chId), { note: noteText, updatedAt: new Date().toISOString() }, { merge: true }); } catch (e) { console.error(e); }
     }
 
     async function syncShiftToCloud(shiftObj) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await setDoc(doc(fbDb, "everwell_shift_logs", shiftObj.id), shiftObj, { merge: true }); } catch (e) { console.error(e); }
     }
 
     async function deleteShiftFromCloud(shiftId) {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try { await deleteDoc(doc(fbDb, "everwell_shift_logs", shiftId)); } catch (e) { console.error(e); }
     }
 
     async function syncPlannerToCloud() {
-      if (!cloudSyncActive || !fbDb) return;
+      if (!canWriteCloud()) return;
       try {
         await setDoc(doc(fbDb, "everwell_planner_workspace", "jowie_planner"), {
           eisenhowerItems: appState.eisenhowerItems,
@@ -1716,6 +1712,7 @@
     function attachCloudListeners() {
       if (!fbDb) return;
       detachCloudListeners();
+      setCloudStatusBadge(true, "Live Cloud Sync Active");
 
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_authorized_users"), (snap) => {
         setCloudStatusBadge(true, "Live Cloud Sync Active");
@@ -1737,7 +1734,10 @@
         applyRolePermissions();
         renderAuthorizedUsersList();
         renderOnlinePresenceUI();
-      }, () => setCloudStatusBadge(false, "Local Preview Mode")));
+      }, (err) => {
+        console.error("Firestore users sync error:", err);
+        setCloudStatusBadge(false, "Firestore Permission Blocked");
+      }));
 
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_user_presence"), (snap) => {
         const nextMap = {};
@@ -1746,48 +1746,37 @@
         renderOnlinePresenceUI();
       }));
 
-      unsubscribers.push(onSnapshot(collection(fbDb, "everwell_leads"), async (snap) => {
-        if (snap.empty) {
-          const seedSnap = await getDoc(doc(fbDb, "everwell_meta", "seed_state"));
-          if (!seedSnap.exists() || !seedSnap.data().leadsSeeded) {
-            await setDoc(doc(fbDb, "everwell_meta", "seed_state"), { leadsSeeded: true }, { merge: true });
-            for (const sample of INITIAL_SAMPLE_LEADS) {
-              await setDoc(doc(fbDb, "everwell_leads", sample.id), sample);
-            }
-          } else {
-            appState.leads = [];
-            refreshAllViews();
-          }
-          return;
-        }
+      // Pure live read: NEVER re-inserts sample leads when empty
+      unsubscribers.push(onSnapshot(collection(fbDb, "everwell_leads"), (snap) => {
         appState.leads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         refreshAllViews();
       }));
 
-      unsubscribers.push(onSnapshot(collection(fbDb, "everwell_target_cities"), async (snap) => {
-        if (snap.empty) {
-          const seedSnap = await getDoc(doc(fbDb, "everwell_meta", "seed_state"));
-          if (!seedSnap.exists() || !seedSnap.data().citiesSeeded) {
-            await setDoc(doc(fbDb, "everwell_meta", "seed_state"), { citiesSeeded: true }, { merge: true });
-            for (const c of INITIAL_TARGET_CITIES) {
-              await setDoc(doc(fbDb, "everwell_target_cities", c.id), c);
-            }
-          } else {
-            appState.targetCities = [];
-            renderSelectedCityDetail();
-            renderTargetCitiesDirectory();
-            initOrRefreshLeafletMap();
-            const mapBadge = document.getElementById("nav-badge-map");
-            if (mapBadge) mapBadge.textContent = "0";
-          }
-          return;
-        }
+      // Pure live read: NEVER re-inserts sample cities when empty
+      unsubscribers.push(onSnapshot(collection(fbDb, "everwell_target_cities"), (snap) => {
         appState.targetCities = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!appState.targetCities.some((c) => c.id === appState.selectedCityId)) {
+          appState.selectedCityId = appState.targetCities[0]?.id || "";
+        }
         renderSelectedCityDetail();
         renderTargetCitiesDirectory();
         initOrRefreshLeafletMap();
         const mapBadge = document.getElementById("nav-badge-map");
         if (mapBadge) mapBadge.textContent = appState.targetCities.length;
+      }));
+
+      unsubscribers.push(onSnapshot(collection(fbDb, "everwell_script_templates"), (snap) => {
+        snap.docs.forEach((d) => {
+          appState.scriptTemplates[d.id] = d.data();
+        });
+        updateScriptPreview();
+      }));
+
+      unsubscribers.push(onSnapshot(collection(fbDb, "everwell_playbook_notes"), (snap) => {
+        snap.docs.forEach((d) => {
+          appState.playbookNotes[d.id] = d.data().note || "";
+        });
+        renderPlaybookAccordion();
       }));
 
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_shift_logs"), (snap) => {
