@@ -370,32 +370,7 @@
           <div id="crm-online-members-pills" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
         <button onclick="openTeamAccessModal()" class="text-[11px] font-semibold text-everwell-teal hover:underline">
-          Manage Team Access →
-        </button>
-      </div>
-
-      <div class="bg-white border border-everwell-border rounded-2xl p-5 space-y-4 shadow-2xs">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="setCrmRegionFilter('ALL')" id="reg-btn-ALL" class="reg-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-everwell-sage text-white">All Regions (<span id="crm-count-ALL">0</span>)</button>
-            <button onclick="setCrmRegionFilter('US')" id="reg-btn-US" class="reg-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal">United States (<span id="crm-count-US">0</span>)</button>
-            <button onclick="setCrmRegionFilter('CA')" id="reg-btn-CA" class="reg-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal">Canada (<span id="crm-count-CA">0</span>)</button>
-            <button onclick="setCrmRegionFilter('UK')" id="reg-btn-UK" class="reg-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal">United Kingdom (<span id="crm-count-UK">0</span>)</button>
-            <button onclick="setCrmRegionFilter('AU')" id="reg-btn-AU" class="reg-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal">Australia (<span id="crm-count-AU">0</span>)</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <!-- Admin-Only Import CSV Button -->
-            <button type="button" onclick="openCrmCsvImportModal()" id="crm-import-csv-btn"
-              class="admin-only-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-terracotta hover:bg-everwell-terracottaHover text-white shadow-2xs transition">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>Import CSV</span>
-            </button>
-            <button onclick="setCrmViewMode('cards')" id="view-btn-cards" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sage text-white">Cards</button>
-            <button onclick="setCrmViewMode('table')" id="view-btn-table" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal">Table</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input type="text" id="crm-search-input" oninput="renderCrmLeads()" placeholder="Search contact, clinic, or organization..."
             class="px-3.5 py-2 rounded-xl border border-everwell-border text-xs focus:ring-2 focus:ring-everwell-sage outline-none" />
           <select id="crm-state-filter" onchange="onCrmStateFilterChange()"
@@ -407,7 +382,7 @@
             <option value="ALL">All Cities</option>
           </select>
           <select id="crm-stage-filter" onchange="renderCrmLeads()"
-            class="px-3 py-2 rounded-xl border border-everwell-border text-xs bg-white focus:ring-2 focus:ring-everwell-sage outline-none">
+            class="px-3 py-2 rounded-xl border border-everwell-border text-xs bg-white font-medium focus:ring-2 focus:ring-everwell-sage outline-none">
             <option value="ALL">All Pipeline Stages</option>
             <option value="Identified">Identified</option>
             <option value="Initial Outreach">Initial Outreach</option>
@@ -415,6 +390,31 @@
             <option value="Discovery Call">Discovery Call</option>
             <option value="Active Partner">Active Partner</option>
           </select>
+          <div class="flex gap-1.5">
+            <select id="crm-pillar-filter" onchange="renderCrmLeads()"
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-everwell-border text-xs bg-white font-medium focus:ring-2 focus:ring-everwell-sage outline-none">
+              <option value="ALL">All Service Pillars</option>
+              <option value="Chemo Brain Recovery">Chemo Brain Recovery</option>
+              <option value="Dementia Caregiver Support">Dementia Caregiver Support</option>
+              <option value="Corporate HR Workshops">Corporate HR Workshops</option>
+              <option value="Trauma & Brain Injury">Trauma &amp; Brain Injury</option>
+            </select>
+            <button type="button" onclick="resetCrmFilters()" title="Reset All CRM Filters"
+              class="px-3 py-2 rounded-xl bg-everwell-sand hover:bg-everwell-border text-everwell-charcoal text-xs font-semibold shrink-0 transition">
+              Clear
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-everwell-border text-[11px] text-slate-600">
+          <span id="crm-filter-summary" class="font-semibold text-everwell-sage">Showing all active leads</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="quickFilterCrmStage('ALL')" class="crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sage text-white font-semibold transition">All</button>
+            <button type="button" onclick="quickFilterCrmStage('Identified')" class="crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sand hover:bg-everwell-border text-everwell-charcoal font-semibold transition">Identified</button>
+            <button type="button" onclick="quickFilterCrmStage('Initial Outreach')" class="crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sand hover:bg-everwell-border text-everwell-charcoal font-semibold transition">Initial Outreach</button>
+            <button type="button" onclick="quickFilterCrmStage('Follow-Up Sent')" class="crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sand hover:bg-everwell-border text-everwell-charcoal font-semibold transition">Follow-Up Sent</button>
+            <button type="button" onclick="quickFilterCrmStage('Discovery Call')" class="crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sand hover:bg-everwell-border text-everwell-charcoal font-semibold transition">Discovery Call</button>
+            <button type="button" onclick="quickFilterCrmStage('Active Partner')" class="crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sand hover:bg-everwell-border text-everwell-charcoal font-semibold transition">Active Partner</button>
+          </div>
         </div>
       </div>
 
@@ -1499,8 +1499,15 @@
     function normalizeCsvStage(val) {
       const stages = ["Identified", "Initial Outreach", "Follow-Up Sent", "Discovery Call", "Active Partner"];
       const trimmed = String(val || "").trim();
-      const match = stages.find((s) => s.toLowerCase() === trimmed.toLowerCase());
-      return match || "Identified";
+      if (!trimmed) return "Identified";
+      const normalized = trimmed.toLowerCase().replace(/[-_]+/g, " ").replace(/\s+/g, " ");
+      const exact = stages.find((s) => s.toLowerCase().replace(/[-_]+/g, " ") === normalized);
+      if (exact) return exact;
+      if (normalized.includes("initial") || normalized.includes("outreach") || normalized.includes("contacted")) return "Initial Outreach";
+      if (normalized.includes("follow")) return "Follow-Up Sent";
+      if (normalized.includes("discovery") || normalized.includes("call") || normalized.includes("meeting")) return "Discovery Call";
+      if (normalized.includes("active") || normalized.includes("partner") || normalized.includes("closed") || normalized.includes("onboard")) return "Active Partner";
+      return "Identified";
     }
 
     function normalizeCsvPillar(val) {
@@ -1986,7 +1993,16 @@
       }));
 
       unsubscribers.push(onSnapshot(collection(fbDb, "everwell_leads"), (snap) => {
-        appState.leads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        appState.leads = snap.docs.map((d) => {
+          const data = d.data() || {};
+          return {
+            ...data,
+            id: d.id,
+            region: normalizeCsvRegion(data.region || "US"),
+            stage: normalizeCsvStage(data.stage || "Identified"),
+            pillar: normalizeCsvPillar(data.pillar || "Chemo Brain Recovery")
+          };
+        });
         refreshAllViews();
       }));
 
@@ -2500,16 +2516,266 @@
     // MULTI-REGION CRM & CASCADING LOCATION FILTERS
     // =========================================================================
     window.setCrmRegionFilter = function (reg) {
-      appState.crmRegion = reg;
+      appState.crmRegion = normalizeCsvRegion(reg === "ALL" ? "ALL" : reg);
+      if (reg === "ALL") appState.crmRegion = "ALL";
       ["ALL", "US", "CA", "UK", "AU"].forEach((code) => {
         const btn = document.getElementById("reg-btn-" + code);
         if (!btn) return;
-        btn.className = code === reg
+        btn.className = code === appState.crmRegion
           ? "reg-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-everwell-sage text-white"
           : "reg-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal";
       });
       populateCascadingLocationFilters();
       renderCrmLeads();
+    };
+
+    window.quickFilterCrmStage = function (stageVal) {
+      const stageSel = document.getElementById("crm-stage-filter");
+      if (stageSel) {
+        stageSel.value = stageVal;
+      }
+      renderCrmLeads();
+    };
+
+    window.resetCrmFilters = function () {
+      const searchEl = document.getElementById("crm-search-input");
+      const stateEl = document.getElementById("crm-state-filter");
+      const cityEl = document.getElementById("crm-city-filter");
+      const stageEl = document.getElementById("crm-stage-filter");
+      const pillarEl = document.getElementById("crm-pillar-filter");
+      if (searchEl) searchEl.value = "";
+      if (stateEl) stateEl.value = "ALL";
+      if (cityEl) cityEl.value = "ALL";
+      if (stageEl) stageEl.value = "ALL";
+      if (pillarEl) pillarEl.value = "ALL";
+      setCrmRegionFilter("ALL");
+      showToast("Cleared all CRM filters");
+    };
+
+    window.updateLeadStageInline = function (leadId, newStageRaw) {
+      const lead = appState.leads.find((l) => l.id === leadId);
+      if (!lead) return;
+      const newStage = normalizeCsvStage(newStageRaw);
+      const actor = appState.activeActor || "Jowie Corrado";
+      lead.stage = newStage;
+      lead.lastUpdatedBy = actor;
+      lead.updatedAt = new Date().toISOString();
+      syncLeadToCloud(lead);
+      addActivityLog(`Updated ${lead.name} (${lead.org}) stage to "${newStage}".`, actor);
+      refreshAllViews();
+      showToast(`Stage set to ${newStage}`);
+    };
+
+    window.setCrmViewMode = function (mode) {
+      appState.crmViewMode = mode;
+      document.getElementById("view-btn-cards").className = mode === "cards"
+        ? "px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sage text-white"
+        : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal";
+      document.getElementById("view-btn-table").className = mode === "table"
+        ? "px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sage text-white"
+        : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-everwell-sand text-everwell-charcoal";
+      renderCrmLeads();
+    };
+
+    function populateCascadingLocationFilters() {
+      const active = appState.leads.filter((l) => {
+        if (l.archived) return false;
+        const leadReg = normalizeCsvRegion(l.region || "US");
+        return appState.crmRegion === "ALL" || leadReg === appState.crmRegion;
+      });
+      const stateSel = document.getElementById("crm-state-filter");
+      const citySel = document.getElementById("crm-city-filter");
+      if (!stateSel || !citySel) return;
+
+      const prevState = stateSel.value;
+      const stateMap = new Map();
+      active.forEach((l) => {
+        const clean = String(l.state || "").trim();
+        if (clean && !stateMap.has(clean.toLowerCase())) {
+          stateMap.set(clean.toLowerCase(), clean);
+        }
+      });
+      const states = Array.from(stateMap.values()).sort((a, b) => a.localeCompare(b));
+      stateSel.innerHTML = `<option value="ALL">All States / Provinces / Nations</option>` +
+        states.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      const matchedState = states.find((s) => s.toLowerCase() === String(prevState || "").trim().toLowerCase());
+      stateSel.value = matchedState || "ALL";
+
+      const chosenStateLower = stateSel.value.toLowerCase();
+      const citySource = stateSel.value === "ALL"
+        ? active
+        : active.filter((l) => String(l.state || "").trim().toLowerCase() === chosenStateLower);
+      const prevCity = citySel.value;
+      const cityMap = new Map();
+      citySource.forEach((l) => {
+        const clean = String(l.city || "").trim();
+        if (clean && !cityMap.has(clean.toLowerCase())) {
+          cityMap.set(clean.toLowerCase(), clean);
+        }
+      });
+      const cities = Array.from(cityMap.values()).sort((a, b) => a.localeCompare(b));
+      citySel.innerHTML = `<option value="ALL">All Cities</option>` +
+        cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      const matchedCity = cities.find((c) => c.toLowerCase() === String(prevCity || "").trim().toLowerCase());
+      citySel.value = matchedCity || "ALL";
+    }
+
+    window.onCrmStateFilterChange = function () {
+      populateCascadingLocationFilters();
+      renderCrmLeads();
+    };
+
+    window.renderCrmLeads = function () {
+      const activeAll = appState.leads.filter((l) => !l.archived);
+      const allEl = document.getElementById("crm-count-ALL");
+      if (allEl) allEl.textContent = activeAll.length;
+      ["US", "CA", "UK", "AU"].forEach((code) => {
+        const el = document.getElementById("crm-count-" + code);
+        if (el) el.textContent = activeAll.filter((l) => normalizeCsvRegion(l.region || "US") === code).length;
+      });
+
+      const q = (document.getElementById("crm-search-input")?.value || "").trim().toLowerCase();
+      const stateFilter = (document.getElementById("crm-state-filter")?.value || "ALL").trim();
+      const cityFilter = (document.getElementById("crm-city-filter")?.value || "ALL").trim();
+      const stageFilter = (document.getElementById("crm-stage-filter")?.value || "ALL").trim();
+      const pillarFilter = (document.getElementById("crm-pillar-filter")?.value || "ALL").trim();
+
+      document.querySelectorAll(".crm-quick-stage").forEach((btn) => {
+        const btnStage = btn.textContent.trim();
+        const isActive = (stageFilter === "ALL" && btnStage === "All") ||
+          btnStage.toLowerCase() === stageFilter.toLowerCase();
+        btn.className = isActive
+          ? "crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sage text-white font-semibold transition"
+          : "crm-quick-stage px-2.5 py-0.5 rounded-full bg-everwell-sand hover:bg-everwell-border text-everwell-charcoal font-semibold transition";
+      });
+
+      const filtered = activeAll.filter((l) => {
+        const leadRegion = normalizeCsvRegion(l.region || "US");
+        const leadState = String(l.state || "").trim().toLowerCase();
+        const leadCity = String(l.city || "").trim().toLowerCase();
+        const leadStage = normalizeCsvStage(l.stage || "Identified").toLowerCase();
+        const leadPillar = normalizeCsvPillar(l.pillar || "Chemo Brain Recovery").toLowerCase();
+
+        if (appState.crmRegion !== "ALL" && leadRegion !== appState.crmRegion) return false;
+        if (stateFilter !== "ALL" && leadState !== stateFilter.toLowerCase()) return false;
+        if (cityFilter !== "ALL" && leadCity !== cityFilter.toLowerCase()) return false;
+        if (stageFilter !== "ALL" && leadStage !== normalizeCsvStage(stageFilter).toLowerCase()) return false;
+        if (pillarFilter !== "ALL" && leadPillar !== normalizeCsvPillar(pillarFilter).toLowerCase()) return false;
+        if (q) {
+          const haystack = `${l.name || ""} ${l.org || ""} ${l.city || ""} ${l.state || ""} ${l.email || ""} ${l.stage || ""} ${l.pillar || ""} ${l.notes || ""}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const summaryEl = document.getElementById("crm-filter-summary");
+      if (summaryEl) {
+        const activeCriteria = [];
+        if (appState.crmRegion !== "ALL") activeCriteria.push(`Region: ${appState.crmRegion}`);
+        if (stateFilter !== "ALL") activeCriteria.push(`State: ${stateFilter}`);
+        if (cityFilter !== "ALL") activeCriteria.push(`City: ${cityFilter}`);
+        if (stageFilter !== "ALL") activeCriteria.push(`Stage: ${stageFilter}`);
+        if (pillarFilter !== "ALL") activeCriteria.push(`Pillar: ${pillarFilter}`);
+        if (q) activeCriteria.push(`Search: "${q}"`);
+        summaryEl.textContent = activeCriteria.length > 0
+          ? `Showing ${filtered.length} of ${activeAll.length} leads (${activeCriteria.join(" • ")})`
+          : `Showing all ${filtered.length} active partner leads`;
+      }
+
+      const container = document.getElementById("crm-leads-container");
+      if (!container) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-everwell-border rounded-2xl p-10 text-center space-y-3">
+            <p class="text-xs text-slate-500">No partner leads match the selected filters.</p>
+            <button type="button" onclick="resetCrmFilters()" class="px-4 py-2 rounded-xl bg-everwell-sage text-white text-xs font-semibold">Reset All Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      const stageOptions = ["Identified", "Initial Outreach", "Follow-Up Sent", "Discovery Call", "Active Partner"];
+
+      if (appState.crmViewMode === "table") {
+        container.innerHTML = `
+          <div class="bg-white border border-everwell-border rounded-2xl overflow-x-auto shadow-2xs">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-everwell-sage text-white">
+                  <th class="p-3">Contact &amp; Organization</th>
+                  <th class="p-3">Location &amp; Pillar</th>
+                  <th class="p-3">Pipeline Stage</th>
+                  <th class="p-3">Last Updated By</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-everwell-border">
+                ${filtered.map((l) => {
+                  const updatedBy = l.lastUpdatedBy || "Jowie Corrado";
+                  const normStage = normalizeCsvStage(l.stage || "Identified");
+                  return `
+                  <tr class="hover:bg-everwell-cream">
+                    <td class="p-3"><strong>${escapeHtml(l.name)}</strong><br><span class="text-slate-500">${escapeHtml(l.org)}</span></td>
+                    <td class="p-3">${escapeHtml(normalizeCsvRegion(l.region))} • ${escapeHtml(l.city)}, ${escapeHtml(l.state)}<br><span class="text-[10px] text-everwell-teal font-semibold">${escapeHtml(normalizeCsvPillar(l.pillar))}</span></td>
+                    <td class="p-3">
+                      <select onchange="updateLeadStageInline('${escapeHtml(l.id)}', this.value)"
+                        class="px-2.5 py-1 rounded-full bg-everwell-sand border border-everwell-border text-everwell-sage font-bold text-[11px] cursor-pointer">
+                        ${stageOptions.map((st) => `<option value="${st}" ${normStage === st ? "selected" : ""}>${st}</option>`).join("")}
+                      </select>
+                    </td>
+                    <td class="p-3 text-slate-600">${escapeHtml(updatedBy)}<br><span class="text-[10px] text-slate-400">${formatAuditTimestamp(l.updatedAt)}</span></td>
+                    <td class="p-3 text-right space-x-1">
+                      <button onclick="openEditLeadModal('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg bg-everwell-sand font-semibold">Edit</button>
+                      <button onclick="openArchiveModal('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Archive</button>
+                    </td>
+                  </tr>
+                `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filtered.map((l) => {
+            const emailText = l.email ? (" • " + escapeHtml(l.email)) : "";
+            const notesText = escapeHtml(l.notes || "No outreach notes logged yet.");
+            const updatedBy = escapeHtml(l.lastUpdatedBy || "Jowie Corrado");
+            const normStage = normalizeCsvStage(l.stage || "Identified");
+            const normPillar = normalizeCsvPillar(l.pillar || "Chemo Brain Recovery");
+            return `
+            <div class="bg-white border border-everwell-border rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-everwell-sand text-everwell-sage text-[11px] font-bold">${escapeHtml(normalizeCsvRegion(l.region))} • ${escapeHtml(l.city)}, ${escapeHtml(l.state)}</span>
+                  <select onchange="updateLeadStageInline('${escapeHtml(l.id)}', this.value)"
+                    aria-label="Change Pipeline Stage"
+                    class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-everwell-sage border border-emerald-200 text-[11px] font-bold cursor-pointer focus:outline-none">
+                    ${stageOptions.map((st) => `<option value="${st}" ${normStage === st ? "selected" : ""}>${st}</option>`).join("")}
+                  </select>
+                </div>
+                <span class="inline-block mb-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/70 text-[10px] font-semibold text-everwell-terracotta">${escapeHtml(normPillar)}</span>
+                <h4 class="serif-heading text-lg font-bold text-everwell-charcoal">${escapeHtml(l.org)}</h4>
+                <p class="text-xs font-semibold text-everwell-teal">${escapeHtml(l.name)}${emailText}</p>
+                <p class="text-xs text-slate-600 mt-2 bg-everwell-cream p-2.5 rounded-xl border border-everwell-border">${notesText}</p>
+              </div>
+              <div class="pt-3 border-t border-everwell-border flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-500">Updated by <strong>${updatedBy}</strong> • ${formatAuditTimestamp(l.updatedAt)}</span>
+                <div class="flex gap-1.5">
+                  <button onclick="prepareEmailForLead('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg bg-everwell-sage text-white font-semibold">Prepare Email</button>
+                  <button onclick="openEditLeadModal('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg bg-everwell-sand text-everwell-charcoal font-semibold">Edit</button>
+                  <button onclick="openArchiveModal('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Archive</button>
+                </div>
+              </div>
+            </div>
+          `;
+          }).join("")}
+        </div>
+      `;
     };
 
     window.setCrmViewMode = function (mode) {
