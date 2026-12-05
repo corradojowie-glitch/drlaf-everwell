@@ -1353,6 +1353,7 @@
     let unsubscribers = [];
     let eodDraftSaveTimer = null;
     let isLocalEodDirty = false;
+    let draggedEodTaskIdx = null;
     const sessionOnlineSinceMap = {};
     const BROWSER_SESSION_ID = (() => {
       try {
@@ -3661,13 +3662,41 @@
       container.innerHTML = appState.eodTasks.map((t, idx) => {
         const mins = computeDurationMinutes(t.startTime, t.endTime);
         const durLabel = formatMinutesToHrMin(mins);
+        const isFirst = idx === 0;
+        const isLast = idx === appState.eodTasks.length - 1;
         return `
-          <div class="p-4 rounded-xl bg-everwell-cream border border-everwell-border space-y-3">
+          <div
+            data-eod-idx="${idx}"
+            ondragover="handleEodTaskDragOver(event, ${idx})"
+            ondragleave="handleEodTaskDragLeave(event)"
+            ondrop="handleEodTaskDrop(event, ${idx})"
+            class="eod-task-card p-4 rounded-xl bg-everwell-cream border-2 border-everwell-border space-y-3 transition-all">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-                <span class="px-2 py-0.5 rounded-md bg-everwell-sage text-white text-[10px] font-bold">#${idx + 1}</span>
+              <div class="flex items-center gap-1.5 flex-1 min-w-[220px]">
+                <div
+                  draggable="true"
+                  ondragstart="handleEodTaskDragStart(event, ${idx})"
+                  ondragend="handleEodTaskDragEnd(event)"
+                  title="Drag up or down to reorder task position"
+                  class="cursor-grab active:cursor-grabbing p-1.5 rounded-lg bg-white hover:bg-everwell-sand border border-everwell-border text-slate-500 hover:text-everwell-sage shrink-0 flex items-center"
+                  aria-label="Drag to reorder task">
+                  <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
+                </div>
+                <div class="flex flex-col gap-0.5 shrink-0">
+                  <button type="button" onclick="moveEodTaskPosition(${idx}, -1)" ${isFirst ? "disabled" : ""}
+                    title="Move Task Up"
+                    class="px-1.5 py-0.5 rounded bg-white hover:bg-everwell-sand disabled:opacity-30 disabled:pointer-events-none border border-everwell-border text-everwell-charcoal leading-none">
+                    <i data-lucide="chevron-up" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" onclick="moveEodTaskPosition(${idx}, 1)" ${isLast ? "disabled" : ""}
+                    title="Move Task Down"
+                    class="px-1.5 py-0.5 rounded bg-white hover:bg-everwell-sand disabled:opacity-30 disabled:pointer-events-none border border-everwell-border text-everwell-charcoal leading-none">
+                    <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-everwell-sage text-white text-[10px] font-bold shrink-0">#${idx + 1}</span>
                 <input type="text" value="${escapeHtml(t.task)}" onchange="updateEodTaskField('${escapeHtml(t.id)}', 'task', this.value)"
-                  class="font-bold text-xs text-everwell-charcoal bg-white px-2.5 py-1.5 rounded-lg border border-everwell-border flex-1" />
+                  class="font-bold text-xs text-everwell-charcoal bg-white px-2.5 py-1.5 rounded-lg border border-everwell-border flex-1 min-w-0" />
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -3708,6 +3737,74 @@
       }).join("");
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
+
+    window.moveEodTaskPosition = function (fromIdx, direction) {
+      const toIdx = fromIdx + direction;
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= appState.eodTasks.length || toIdx >= appState.eodTasks.length) return;
+      const [moved] = appState.eodTasks.splice(fromIdx, 1);
+      appState.eodTasks.splice(toIdx, 0, moved);
+      syncEodDraftToCloud();
+      renderEodTaskBlocks();
+      renderEodOutlookPreview();
+      showToast(`Moved "${moved.task}" to #${toIdx + 1}`);
+    };
+
+    window.handleEodTaskDragStart = function (e, idx) {
+      draggedEodTaskIdx = idx;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(idx));
+      }
+      const card = e.currentTarget?.closest(".eod-task-card");
+      if (card) card.classList.add("opacity-60");
+    };
+
+    window.handleEodTaskDragOver = function (e, targetIdx) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      const card = e.currentTarget;
+      if (card && draggedEodTaskIdx !== null && draggedEodTaskIdx !== targetIdx) {
+        card.classList.add("border-everwell-terracotta", "bg-amber-50/60");
+      }
+    };
+
+    window.handleEodTaskDragLeave = function (e) {
+      const card = e.currentTarget;
+      if (card) {
+        card.classList.remove("border-everwell-terracotta", "bg-amber-50/60");
+      }
+    };
+
+    window.handleEodTaskDrop = function (e, targetIdx) {
+      e.preventDefault();
+      const card = e.currentTarget;
+      if (card) {
+        card.classList.remove("border-everwell-terracotta", "bg-amber-50/60");
+      }
+      const fromIdx = draggedEodTaskIdx !== null
+        ? draggedEodTaskIdx
+        : parseInt(e.dataTransfer?.getData("text/plain") || "-1", 10);
+      draggedEodTaskIdx = null;
+
+      if (Number.isNaN(fromIdx) || fromIdx < 0 || fromIdx === targetIdx || fromIdx >= appState.eodTasks.length) {
+        renderEodTaskBlocks();
+        return;
+      }
+
+      const [moved] = appState.eodTasks.splice(fromIdx, 1);
+      appState.eodTasks.splice(targetIdx, 0, moved);
+      syncEodDraftToCloud();
+      renderEodTaskBlocks();
+      renderEodOutlookPreview();
+      showToast(`Reordered "${moved.task}" to #${targetIdx + 1}`);
+    };
+
+    window.handleEodTaskDragEnd = function () {
+      draggedEodTaskIdx = null;
+      document.querySelectorAll(".eod-task-card").forEach((el) => {
+        el.classList.remove("opacity-60", "border-everwell-terracotta", "bg-amber-50/60");
+      });
+    };
 
     window.updateEodTaskField = function (taskId, field, val) {
       const item = appState.eodTasks.find((t) => t.id === taskId);
